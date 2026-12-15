@@ -1,0 +1,108 @@
+{
+  "api_version": 2,
+  "id": "baiyun_traffic",
+  "name": "白菜云流量监控",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "采集白菜云订阅用量，在监控中心展示状态并按每日报告窗口推送流量报告",
+  "runtime": "command",
+  "entrypoint": "bin/baiyun_traffic",
+  "capabilities": [
+    "schedule",
+    "monitor",
+    "ingest"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "collect_task",
+      "name": "白菜云流量采集与每日报告",
+      "interval_secs": 1800,
+      "default_enabled": true,
+      "category": "monitor"
+    },
+    {
+      "id": "report_task",
+      "name": "白菜云立即发送流量报告",
+      "interval_secs": 86400,
+      "default_enabled": false,
+      "category": "monitor"
+    }
+  ],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "订阅与基础设置",
+        "description": "配置白菜云订阅地址、运行开关与通知路由；订阅地址按密文保存，绝不回显或写入日志",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用监控与日报",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后定时采集与自动每日报告将直接跳过"
+          },
+          {
+            "key": "subscription_token_url",
+            "label": "白菜云订阅地址",
+            "type": "password",
+            "secret": true,
+            "placeholder": "https://example.com/api/v1/client/subscribe?token=...",
+            "description": "填写完整订阅 URL（仅允许 http/https）；界面按密文隐藏，请勿分享"
+          },
+          {
+            "key": "route_id",
+            "label": "通知路由",
+            "type": "route_select",
+            "description": "用于每日流量报告和异常告警的通知路由"
+          }
+        ]
+      },
+      {
+        "title": "报告与展示设置",
+        "description": "配置每月重置日、每日报告触发小时（上海时区 UTC+8）及通知卡片图片与跳转链接",
+        "fields": [
+          {
+            "key": "reset_day",
+            "label": "每月重置日",
+            "type": "number",
+            "default": 11,
+            "placeholder": "11",
+            "description": "仅用于报告展示，范围 1 到 31（默认 11）"
+          },
+          {
+            "key": "report_hour",
+            "label": "每日报告触发小时（UTC+8）",
+            "type": "number",
+            "default": 9,
+            "placeholder": "9",
+            "description": "上海时区（Asia/Shanghai）每天达到该小时后首次采集自动发送日报，范围 0 到 23（默认 9）"
+          },
+          {
+            "key": "image_url",
+            "label": "通知图片 URL",
+            "type": "text",
+            "default": "https://img.andp.cc/icons/upload/%E7%99%BD%E8%8F%9C%E4%BA%91%E6%B5%81%E9%87%8F%E9%80%9A%E7%9F%A5%E5%9B%BE.png",
+            "placeholder": "https://...",
+            "description": "外部图床地址（仅支持 http/https）；留空时发送无图通知"
+          },
+          {
+            "key": "link_url",
+            "label": "通知点击链接",
+            "type": "text",
+            "default": "",
+            "placeholder": "https://...",
+            "description": "可选，仅支持 http/https；留空时使用通知图片 URL"
+          }
+        ]
+      }
+    ]
+  }
+}

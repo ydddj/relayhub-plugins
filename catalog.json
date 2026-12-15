@@ -1,8 +1,38 @@
 {
   "schema_version": 1,
   "release": "plugins-v2.1.0",
-  "generated_at": "2026-12-15T09:33:56Z",
+  "generated_at": "2026-12-15T14:17:28Z",
   "plugins": [
+    {
+      "id": "baiyun_traffic",
+      "name": "白菜云流量监控",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "采集白菜云订阅用量，在监控中心展示状态并按每日报告窗口推送流量报告",
+      "category": "monitor",
+      "capabilities": [
+        "schedule",
+        "monitor",
+        "ingest"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/baiyun_traffic-2.1.0-linux-amd64.tar.gz",
+          "sha256": "19bf013e4a3768e8b8561b97fe5304d5799661b2370243036cdcda3e2a013856",
+          "size": 1603876
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/baiyun_traffic-2.1.0-linux-arm64.tar.gz",
+          "sha256": "253198aef211a10073c94a3113ade634781c86ac76a09784de368552c11cbf20",
+          "size": 1513944
+        }
+      }
+    },
     {
       "id": "channels_ext",
       "name": "扩展通知渠道合集",
@@ -55,6 +85,64 @@
           "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/emby_adapter-2.1.0-linux-arm64.tar.gz",
           "sha256": "d65c15fa79c2200fdc52ea8d972435f714e0f41ae795a3c9496029a9c2e85edb",
           "size": 314065
+        }
+      }
+    },
+    {
+      "id": "muse_inbox",
+      "name": "Muse 收件箱",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "接收企业微信应用里的加密回调回复消息，去重存入收件箱供 Muse 读取（可选自动回执）",
+      "category": "bot",
+      "capabilities": [
+        "ingest",
+        "monitor"
+      ],
+      "requested_scopes": [
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/muse_inbox-2.1.0-linux-amd64.tar.gz",
+          "sha256": "cff625e6cf7f0e236a08b3fad23b9679dd25b92d59058a83df1133768aea5066",
+          "size": 1162782
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/muse_inbox-2.1.0-linux-arm64.tar.gz",
+          "sha256": "4088c5bff318114af1f6d4060ed37c8a7aba3519cdc749e134039628a3732652",
+          "size": 1096251
+        }
+      }
+    },
+    {
+      "id": "ndu_monitor",
+      "name": "NDU 更新监控",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "直接监控 DockerHub 镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
+      "category": "monitor",
+      "capabilities": [
+        "schedule",
+        "monitor",
+        "ingest"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/ndu_monitor-2.1.0-linux-amd64.tar.gz",
+          "sha256": "f628e7fa5d13be683bac6bb11c6d8cf243a4792f143c93bf1a79648aeda0fd8c",
+          "size": 1151538
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/ndu_monitor-2.1.0-linux-arm64.tar.gz",
+          "sha256": "991edc22a5563fa17b1ac50d23f6746b7c777595b7b8af33b65294615c8b3a41",
+          "size": 1087980
         }
       }
     },

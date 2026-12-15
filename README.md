@@ -14,7 +14,10 @@ RelayHub `v2.1.0+` 默认内置该订阅地址，打开 Web 控制台 **插件�
 
 | 插件 ID | 名称 | 版本 | 分类 | 文档 |
 | :--- | :--- | :--- | :--- | :--- |
+| `baiyun_traffic` | 白菜云流量监控 | `2.1.0` | `monitor` | [README](baiyun_traffic/README.md) · [USAGE](baiyun_traffic/USAGE.md) |
 | `channels_ext` | 扩展通知渠道合集 | `2.1.0` | `channel` | [README](channels_ext/README.md) · [USAGE](channels_ext/USAGE.md) |
 | `emby_adapter` | Emby 媒体通知适配器 | `2.1.0` | `media` | [README](emby_adapter/README.md) · [USAGE](emby_adapter/USAGE.md) |
+| `muse_inbox` | Muse 收件箱 | `2.1.0` | `bot` | [README](muse_inbox/README.md) · [USAGE](muse_inbox/USAGE.md) |
+| `ndu_monitor` | NDU 更新监控 | `2.1.0` | `monitor` | [README](ndu_monitor/README.md) · [USAGE](ndu_monitor/USAGE.md) |
 | `ops_adapters` | 运维三合一适配器（PVE / Watchtower / 哪吒） | `2.1.0` | `ops` | [README](ops_adapters/README.md) · [USAGE](ops_adapters/USAGE.md) |
 | `qywx_bot` | 企业微信双向回调 Bot | `2.1.0` | `bot` | [README](qywx_bot/README.md) · [USAGE](qywx_bot/USAGE.md) |

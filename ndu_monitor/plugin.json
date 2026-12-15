@@ -1,0 +1,109 @@
+{
+  "api_version": 2,
+  "id": "ndu_monitor",
+  "name": "NDU 更新监控",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "直接监控 DockerHub 镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
+  "runtime": "command",
+  "entrypoint": "bin/ndu_monitor",
+  "capabilities": [
+    "schedule",
+    "monitor",
+    "ingest"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "poll_registries",
+      "name": "NDU 镜像与仓库更新检查",
+      "interval_secs": 3600,
+      "default_enabled": true,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "基础设置",
+        "description": "控制轮询开关与更新通知推送路由；首次运行仅建立本地基线，不补发历史更新",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用轮询",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后定时任务将直接跳过检查"
+          },
+          {
+            "key": "route_id",
+            "label": "通知路由",
+            "type": "route_select",
+            "description": "用于接收 NDU 镜像与仓库更新通知的路由 ID"
+          }
+        ]
+      },
+      {
+        "title": "监控目标与凭据",
+        "description": "配置需要监控的 DockerHub 镜像与 GitHub 仓库列表",
+        "fields": [
+          {
+            "key": "images",
+            "label": "Docker 镜像",
+            "type": "textarea",
+            "default": "",
+            "placeholder": "linuxserver/plex:latest\nnginx:alpine",
+            "description": "每行一个（亦支持逗号分隔），未指定 tag 时默认监控 latest"
+          },
+          {
+            "key": "github_repos",
+            "label": "GitHub 仓库",
+            "type": "textarea",
+            "default": "",
+            "placeholder": "owner/repo",
+            "description": "每行一个（亦支持逗号分隔），格式为 owner/repo"
+          },
+          {
+            "key": "github_token",
+            "label": "GitHub Token",
+            "type": "password",
+            "secret": true,
+            "default": "",
+            "placeholder": "可选，用于提高 GitHub API 限额",
+            "description": "可选 Personal Access Token；仅用于 Authorization 请求头，绝不写入日志或监控摘要"
+          }
+        ]
+      },
+      {
+        "title": "通知卡片配图",
+        "description": "可选，为更新通知卡片配置展示图片链接",
+        "fields": [
+          {
+            "key": "docker_picurl",
+            "label": "Docker 更新卡片图",
+            "type": "text",
+            "default": "",
+            "placeholder": "https://example.com/docker.png",
+            "description": "Docker 镜像更新通知附带的图片 URL（可选）"
+          },
+          {
+            "key": "github_picurl",
+            "label": "GitHub 更新卡片图",
+            "type": "text",
+            "default": "",
+            "placeholder": "https://example.com/github.png",
+            "description": "GitHub Release 更新通知附带的图片 URL（可选）"
+          }
+        ]
+      }
+    ]
+  }
+}

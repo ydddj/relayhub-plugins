@@ -1,0 +1,96 @@
+{
+  "api_version": 2,
+  "id": "muse_inbox",
+  "name": "Muse 收件箱",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "接收企业微信应用里的加密回调回复消息，去重存入收件箱供 Muse 读取（可选自动回执）",
+  "runtime": "command",
+  "entrypoint": "bin/muse_inbox",
+  "capabilities": ["ingest", "monitor"],
+  "requested_scopes": ["monitors:write"],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [
+    "/api/plugins/muse_inbox/callback",
+    "callback"
+  ],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "企业微信回调验签",
+        "description": "在企业微信管理后台 -> 自建应用 -> 接收消息 -> 设置 API 接收中配置回调 URL：{site_url}/api/plugins/muse_inbox/callback。先保存本页配置，再在企业微信后台点击保存验证。",
+        "fields": [
+          {
+            "key": "corpid",
+            "label": "企业 ID (CorpID)",
+            "type": "text",
+            "required": true,
+            "placeholder": "wwxxxxxxxxxxxxxxxx",
+            "description": "企业微信 CorpID，用于回调解密后的 ReceiveId 强校验与自动回执发信"
+          },
+          {
+            "key": "token",
+            "label": "回调 Token",
+            "type": "password",
+            "secret": true,
+            "required": true,
+            "placeholder": "与企业微信应用「接收消息」里填的 Token 保持一致",
+            "description": "用于计算和校验企业微信 SHA1 回调签名"
+          },
+          {
+            "key": "encoding_aes_key",
+            "label": "回调 EncodingAESKey",
+            "type": "password",
+            "secret": true,
+            "required": true,
+            "placeholder": "43 位字母数字组成的 EncodingAESKey",
+            "description": "与企业微信应用「接收消息」里填的 43 位 EncodingAESKey 保持一致（同时兼容旧字段 encodingAesKey）"
+          }
+        ]
+      },
+      {
+        "title": "自动回执与接口设置",
+        "description": "开启回执并填写应用 AgentId 与 Secret 后，收到新消息会自动回复「收到，已转发给 Muse。」",
+        "fields": [
+          {
+            "key": "ack",
+            "label": "收到后回执",
+            "type": "switch",
+            "default": true,
+            "description": "开启后，收到新消息会通过企业微信应用向发送者回复「收到，已转发给 Muse。」"
+          },
+          {
+            "key": "agentid",
+            "label": "应用 AgentId（回执用）",
+            "type": "text",
+            "required": false,
+            "placeholder": "1000002",
+            "description": "可选；发送自动回执所需的自建应用 AgentId"
+          },
+          {
+            "key": "corpsecret",
+            "label": "应用 Secret（回执用）",
+            "type": "password",
+            "secret": true,
+            "required": false,
+            "placeholder": "应用 Secret",
+            "description": "可选；用于调用企业微信 gettoken 与 message/send 发送回执"
+          },
+          {
+            "key": "qywx_base_url",
+            "label": "企业微信 API 基础地址",
+            "type": "text",
+            "default": "https://qyapi.weixin.qq.com",
+            "required": false,
+            "placeholder": "https://qyapi.weixin.qq.com",
+            "description": "可选，默认 https://qyapi.weixin.qq.com，可覆写为私有反代地址"
+          }
+        ]
+      }
+    ]
+  }
+}
