@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "plugins-v2.1.0",
-  "generated_at": "2026-12-15T14:17:28Z",
+  "generated_at": "2026-12-15T22:13:58Z",
   "plugins": [
     {
       "id": "baiyun_traffic",
@@ -106,13 +106,13 @@
       "downloads": {
         "linux-amd64": {
           "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/muse_inbox-2.1.0-linux-amd64.tar.gz",
-          "sha256": "cff625e6cf7f0e236a08b3fad23b9679dd25b92d59058a83df1133768aea5066",
-          "size": 1162782
+          "sha256": "7a29222a7d6df43fdc16ac870de0b876b3097b5318f2eb54f2ca955f17247fb2",
+          "size": 1187343
         },
         "linux-arm64": {
           "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/muse_inbox-2.1.0-linux-arm64.tar.gz",
-          "sha256": "4088c5bff318114af1f6d4060ed37c8a7aba3519cdc749e134039628a3732652",
-          "size": 1096251
+          "sha256": "c0034eb0da16c0b2d06b086f094682e51ffba8ad495aa38a64d01ec102e9e6e3",
+          "size": 1118680
         }
       }
     },

@@ -6,9 +6,11 @@
 
 1. **100% 兼容原版企业微信回调路径与数据格式**：
    - 回调入口：`GET/POST /api/plugins/muse_inbox/callback`（公开路径，绕过宿主 API Token，由插件自行执行 `WXBizMsgCrypt` 验签与 AES-256-CBC 解密）；
-   - 状态接口：`GET /api/plugins/muse_inbox/status`（受宿主 API Token 保护），返回 `{"configured": bool, "stored": usize}`；
+   - 状态接口：`GET /api/plugins/muse_inbox/status`（受宿主 API Token 保护），返回 `{"configured": bool, "stored": usize, "cursor": u64, "pending": usize}`；
    - 读取接口：`GET /api/plugins/muse_inbox/messages?limit=50`（受宿主 API Token 保护，上限 500），按时间顺序返回最近 `limit` 条消息与总条数 `{"items": [...], "total": usize}`；
-   - 落盘路径：`${RELAYHUB_PLUGIN_DATA_DIR}/inbox.jsonl` 与 `${RELAYHUB_PLUGIN_DATA_DIR}/seen.json`；
+   - 队列拉取：`GET /api/plugins/muse_inbox/pull?limit=50&consumer=default&after=0`（受宿主 API Token 保护），按 FIFO 顺序返回未确认消息（带 1-based `seq`）、`cursor`、`next_cursor`、`pending_count` 与 `has_more`；
+   - 确认消费：`POST /api/plugins/muse_inbox/ack`（受宿主 API Token 保护），以全局唯一 1-based `seq` 为持久化主键，推荐按 `cursor`（必须满足 `0..=total_records`，单调不回退、超界严格返回 `400 Bad Request` 绝不静默钳制）或 `seqs`（单条/乱序精确确认并自动折叠连续前缀）确认，同时兼容 `up_to_msgid` / `msgids`（遇到重复 `msgid` 歧义或乱序 `acked_seqs` 超 2000 上限时严格返回 `409 Conflict` 且不落盘）；
+   - 落盘路径：`${RELAYHUB_PLUGIN_DATA_DIR}/inbox.jsonl`、`seen.json` 与 `cursor.json`（只增追加 `inbox.jsonl`，绝不截断历史）；
    - 兼容历史配置键 `encodingAesKey`（与规范字段 `encoding_aes_key` 同时支持）。
 2. **并发安全与去重**：
    - 使用 POSIX `flock` 跨进程排他文件锁保护并发读写；

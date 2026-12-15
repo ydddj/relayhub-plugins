@@ -49,23 +49,61 @@
 
 ### 方式 1：通过受保护的 HTTP API（需携带宿主 API Token）
 
-- 查询插件配置状态与已存消息条数：
+- 查询插件配置状态、已存条数与默认消费者游标状态：
   ```bash
   curl -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
     "https://<relayhub-host>/api/plugins/muse_inbox/status"
-  # 返回: {"configured": true, "stored": 12}
+  # 返回: {"configured": true, "stored": 12, "cursor": 10, "pending": 2}
   ```
-- 拉取最近收到的消息（默认 `limit=50`，上限 `500`，按收到时间顺序返回）：
+- 拉取最近收到的消息（只读历史查询，默认 `limit=50`，上限 `500`，按收到时间顺序返回）：
   ```bash
   curl -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
     "https://<relayhub-host>/api/plugins/muse_inbox/messages?limit=50"
   # 返回: {"items": [...], "total": 12}
   ```
+- **游标队列拉取（`pull`，推荐消费端使用）**：
+  - 支持参数：`limit`（默认 `50`，范围 `1..=500`）、`consumer`（默认 `default`，仅允许 `[A-Za-z0-9._-]` 长度 `1..=64`）、`after`（可选非负整数，从 `max(cursor, after)` 之后预览拉取，不修改已落盘游标）。
+  ```bash
+  curl -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
+    "https://<relayhub-host>/api/plugins/muse_inbox/pull?limit=50&consumer=default"
+  # 返回:
+  # {
+  #   "ok": true,
+  #   "consumer": "default",
+  #   "cursor": 3,
+  #   "next_cursor": 5,
+  #   "pending_count": 2,
+  #   "has_more": false,
+  #   "items": [{ "seq": 4, "msgid": "...", ... }]
+  # }
+  ```
+- **原子确认消费（`ack`）**：
+  - 请求体需至少提供 `cursor`、`seqs`、`up_to_msgid`、`msgids` 之一（可选 `consumer`，默认 `default`）；**推荐消费端优先使用全局唯一、天然幂等的 `cursor` 或 `seqs` 确认**；
+  - `cursor`（推荐，直接传 `pull` 返回的 `next_cursor`）：必须满足 `0..=total_records`，单调递增且严格幂等、绝不回退；若传入 `cursor > total_records` 将原子拒绝并返回 HTTP **`400 Bad Request`**（不修改 `cursor.json`，绝不静默钳制），确保任意成功确认请求在响应丢失且期间新增记录时原样重试绝对幂等、绝不误消费新消息；
+  - `seqs`（推荐，单条/乱序精确确认）：接受 `1..=total_records` 范围内的 1-based `seq` 数组（含 `0` 或超界 `seq` 返回 HTTP `400`），自动去重并在连续前缀补齐时向前折叠推进 `cursor`；
+  - `up_to_msgid` / `msgids`（向后兼容便捷字段）：在 `inbox.jsonl` 中全局解析唯一 `seq` 后推进/记录；若 `up_to_msgid` 不存在返回 HTTP `404`；若某个 `msgid` 在 `inbox.jsonl` 中出现 `>= 2` 次（存在重复 `msgid` 歧义），**严格 fail-closed 返回 HTTP `409 Conflict`** 且不修改 `cursor.json`，避免响应丢失重试时误消费其他记录，客户端改用 `pull` 返回的 `seq`（通过 `cursor` 或 `seqs`）即可精确幂等确认；
+  - 乱序容量保护：若折叠后未折叠的乱序 `acked_seqs` 仍超过上限（2000 条），会原子拒绝本次写入并返回 HTTP **`409 Conflict`**（不修改已有 `cursor.json`，绝不静默丢弃既有确认，请先推进较早游标后再确认）。
+  ```bash
+  # 按游标确认（推荐配合 pull 返回的 next_cursor 使用）
+  curl -X POST \
+    -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
+    -H "Content-Type: application/json" \
+    -d '{"consumer":"default","cursor":5}' \
+    "https://<relayhub-host>/api/plugins/muse_inbox/ack"
+  # 返回: {"ok": true, "consumer": "default", "cursor": 5, "acked_count": 2, "pending_count": 0}
+
+  # 按全局唯一 seq 单条或乱序精确确认（推荐）
+  curl -X POST \
+    -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
+    -H "Content-Type: application/json" \
+    -d '{"consumer":"default","seqs":[4,5]}' \
+    "https://<relayhub-host>/api/plugins/muse_inbox/ack"
+  ```
 
 ### 方式 2：直接读取持久化文件
 
 插件数据位于宿主 `{data_dir}/plugin-data/muse_inbox/`：
-- `inbox.jsonl`：每行一条 JSON 记录，字段与原版完全一致：
+- `inbox.jsonl`：每行一条 JSON 记录（只增追加，绝不截断），字段与原版完全一致：
   ```json
   {
     "msgid": "1234567890",
@@ -80,6 +118,7 @@
   }
   ```
 - `seen.json`：按换行分隔的最近 500 条已处理 `msgid` 文本列表，可直接沿用旧版迁移文件。
+- `cursor.json`：各 `consumer` 的持久化消费游标 `cursor` 与未折叠的乱序 `acked_seqs`（`0600` 权限，POSIX `flock` + 原子重命名写入）。
 
 ---
 
