@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "release": "plugins-v2.1.0",
+  "generated_at": "2026-12-15T09:33:56Z",
+  "plugins": [
+    {
+      "id": "channels_ext",
+      "name": "扩展通知渠道合集",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "官方扩展输出渠道插件：提供飞书、钉钉、Discord、Email SMTP、PushDeer 与 Server酱³ 共 6 个通知渠道",
+      "category": "channel",
+      "capabilities": [
+        "channel"
+      ],
+      "requested_scopes": [],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/channels_ext-2.1.0-linux-amd64.tar.gz",
+          "sha256": "0fca8248daf672c08e2d98c9056e181da1813d79f41a35a81cf124ac56525e46",
+          "size": 1719639
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/channels_ext-2.1.0-linux-arm64.tar.gz",
+          "sha256": "ea04875478cfffc1117309ef8de62f5c11a4c26b50ce9d4dcb2f61283f2028bc",
+          "size": 1631268
+        }
+      }
+    },
+    {
+      "id": "emby_adapter",
+      "name": "Emby 媒体通知适配器",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "接收 Emby Webhook（兼容 JSON / multipart / form-urlencoded），提取剧集季集、评分、画质编码、海报图与详情链接，经宿主 MiniJinja 模板渲染并路由投递，同时上报媒体服务监控状态",
+      "category": "media",
+      "capabilities": [
+        "ingest",
+        "monitor"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "templates:render",
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/emby_adapter-2.1.0-linux-amd64.tar.gz",
+          "sha256": "86550ddaeb38867ca702dec704e5eb52852656ac6af76fa90e6b8ebaf44fdd74",
+          "size": 326597
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/emby_adapter-2.1.0-linux-arm64.tar.gz",
+          "sha256": "d65c15fa79c2200fdc52ea8d972435f714e0f41ae795a3c9496029a9c2e85edb",
+          "size": 314065
+        }
+      }
+    },
+    {
+      "id": "ops_adapters",
+      "name": "运维三合一适配器（PVE / Watchtower / 哪吒）",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "聚合 Proxmox VE / Gotify 入站、Watchtower 容器更新报告解析、哪吒监控通知增强钩子与定时 HTTP 服务健康巡检",
+      "category": "ops",
+      "capabilities": [
+        "ingest",
+        "monitor",
+        "notify_hook",
+        "schedule"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "templates:render",
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/ops_adapters-2.1.0-linux-amd64.tar.gz",
+          "sha256": "1b6d577f61ffcbe501e1b1c63bc9513e841def81bb7ad11c330623df6928242a",
+          "size": 1560980
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/ops_adapters-2.1.0-linux-arm64.tar.gz",
+          "sha256": "60f7209d33d76ae1bc15d918929da21d1cdebfff463792df4380bf9dc60f460c",
+          "size": 1474688
+        }
+      }
+    },
+    {
+      "id": "qywx_bot",
+      "name": "企业微信双向回调 Bot",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "企业微信双向加密回调（WXBizMsgCrypt）与交互运维指令插件，支持回调验证、状态/队列/路由查询、主动与被动加密回复及消息转发",
+      "category": "bot",
+      "capabilities": [
+        "ingest",
+        "monitor"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "routes:read",
+        "queue:read",
+        "monitors:write",
+        "kv:read",
+        "kv:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/qywx_bot-2.1.0-linux-amd64.tar.gz",
+          "sha256": "660a31f3bfe61ca7706266fb370f212b01b85987a99d203973a6b39b6026bf42",
+          "size": 1189835
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/qywx_bot-2.1.0-linux-arm64.tar.gz",
+          "sha256": "969bdc1dd260e2173004bd91880c7d2f8ac56d734ebe059c1db3df81cbd4f866",
+          "size": 1119917
+        }
+      }
+    }
+  ]
+}

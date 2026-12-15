@@ -1,0 +1,130 @@
+{
+  "api_version": 2,
+  "id": "emby_adapter",
+  "name": "Emby 媒体通知适配器",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "接收 Emby Webhook（兼容 JSON / multipart / form-urlencoded），提取剧集季集、评分、画质编码、海报图与详情链接，经宿主 MiniJinja 模板渲染并路由投递，同时上报媒体服务监控状态",
+  "runtime": "command",
+  "entrypoint": "bin/emby-adapter",
+  "capabilities": ["ingest", "monitor"],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "templates:render",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/service/emby/notify/{route_id}",
+    "/api/service/emby/notify"
+  ],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [
+    {
+      "id": "emby.library.new",
+      "name": "Emby 新片入库",
+      "event_type": "library.new",
+      "title_template": "🎬 {{ item_type_label | default('媒体') }}入库：{{ display_title | default(title) }}",
+      "body_template": "{{ ['剧集：' ~ series_name if series_name else '', '季集：' ~ episode_code if episode_code else '', '年份：' ~ year if year else '', '评分：' ~ rating if rating else '', '规格：' ~ media_spec if media_spec else '', '标签：' ~ tags if tags else '', '服务器：' ~ server_name if server_name else '', '简介：' ~ overview if overview else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "emby.playback.start",
+      "name": "Emby 开始播放",
+      "event_type": "playback.start",
+      "title_template": "▶️ {{ user_name | default('未知用户') }} 开始播放：{{ display_title | default(title) }}",
+      "body_template": "{{ ['用户：' ~ user_name if user_name else '', '片名：' ~ display_title if display_title else '', '季集：' ~ episode_code if episode_code else '', '设备：' ~ device_label if device_label else '', '播放方式：' ~ play_method if play_method else '', '来源 IP：' ~ remote_ip if remote_ip else '', '服务器：' ~ server_name if server_name else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "emby.playback.stop",
+      "name": "Emby 停止播放",
+      "event_type": "playback.stop",
+      "title_template": "⏹️ {{ user_name | default('未知用户') }} 停止播放：{{ display_title | default(title) }}",
+      "body_template": "{{ ['用户：' ~ user_name if user_name else '', '片名：' ~ display_title if display_title else '', '季集：' ~ episode_code if episode_code else '', '设备：' ~ device_label if device_label else '', '进度：' ~ progress_line if progress_line else '', '状态：' ~ completion_label if completion_label else '', '服务器：' ~ server_name if server_name else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "emby.system.event",
+      "name": "Emby 系统与通用事件",
+      "event_type": "system.event",
+      "title_template": "{{ status_icon | default('📺') }} {{ title | default('Emby 事件：' ~ event) }}",
+      "body_template": "{{ ['事件：' ~ event if event else '', '服务器：' ~ server_name if server_name else '', '用户：' ~ user_name if user_name else '', '设备：' ~ device_label if device_label else '', '来源 IP：' ~ remote_ip if remote_ip else '', '说明：' ~ description if description else '', '对象：' ~ display_title if display_title else ''] | select | join('\n') }}"
+    }
+  ],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "服务器与路由",
+        "description": "配置 Emby 公网访问地址、可选 API Key 及默认兜底路由",
+        "fields": [
+          {
+            "key": "emby_base_url",
+            "label": "Emby 公网地址",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "https://emby.example.com",
+            "description": "用于拼接详情链接与海报图 URL（仅采信此显式配置的 http/https 地址，并自动剥离 query/fragment）"
+          },
+          {
+            "key": "emby_api_key",
+            "label": "Emby API Key（保留/脱敏）",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "可选保留字段（绝不拼入外发 URL）",
+            "description": "仅作向后兼容保留并严格脱敏；为防止长期密钥泄漏至通知队列或第三方渠道，绝不拼接到 push_img_url、push_link_url、日志或监控数据中"
+          },
+          {
+            "key": "default_route",
+            "label": "默认通知路由",
+            "type": "route_select",
+            "default": "",
+            "required": false,
+            "description": "当请求路径未指定 route_id（如 /api/service/emby/notify）时的兜底路由"
+          }
+        ]
+      },
+      {
+        "title": "事件过滤与卡片选项",
+        "description": "配置要忽略的 Emby 事件以及海报图/详情链接生成开关",
+        "fields": [
+          {
+            "key": "ignore_events",
+            "label": "忽略事件列表",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "system.webhooktest,playback.progress",
+            "description": "逗号分隔要忽略的 Emby Event 名称（大小写不敏感）"
+          },
+          {
+            "key": "include_poster",
+            "label": "附带海报图片",
+            "type": "switch",
+            "default": true,
+            "required": false,
+            "description": "开启后在存在有效 http(s):// 地址时自动生成无凭据 push_img_url"
+          },
+          {
+            "key": "include_link",
+            "label": "附带详情链接",
+            "type": "switch",
+            "default": true,
+            "required": false,
+            "description": "开启后在存在有效 http(s):// 地址时自动生成 push_link_url"
+          },
+          {
+            "key": "trust_payload_server_url",
+            "label": "允许回退使用 Payload Server.Url",
+            "type": "switch",
+            "default": false,
+            "required": false,
+            "description": "默认关闭（推荐）。开启后仅当未配置 Emby 公网地址时回退使用 Webhook 中的 Server.Url，且绝不附带 API Key"
+          }
+        ]
+      }
+    ]
+  }
+}

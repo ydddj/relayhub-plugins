@@ -1,3 +1,20 @@
 # RelayHub Official Plugin Store
 
-Initializing official plugin store release...
+本仓库为 RelayHub 官方插件商店公开分发仓（当前 Release：`plugins-v2.1.0`），仅托管商店索引 `catalog.json`、多架构预编译 GitHub Release 产物（`linux-amd64` / `linux-arm64` + `SHA256SUMS`）与各插件用户使用文档。
+
+## 在线商店订阅地址
+
+```text
+https://raw.githubusercontent.com/ydddj/relayhub-plugins/main/catalog.json
+```
+
+RelayHub `v2.1.0+` 默认内置该订阅地址，打开 Web 控制台 **插件中心 → 插件商店** 即可一键安装或在线热更新。
+
+## 官方插件清单
+
+| 插件 ID | 名称 | 版本 | 分类 | 文档 |
+| :--- | :--- | :--- | :--- | :--- |
+| `channels_ext` | 扩展通知渠道合集 | `2.1.0` | `channel` | [README](channels_ext/README.md) · [USAGE](channels_ext/USAGE.md) |
+| `emby_adapter` | Emby 媒体通知适配器 | `2.1.0` | `media` | [README](emby_adapter/README.md) · [USAGE](emby_adapter/USAGE.md) |
+| `ops_adapters` | 运维三合一适配器（PVE / Watchtower / 哪吒） | `2.1.0` | `ops` | [README](ops_adapters/README.md) · [USAGE](ops_adapters/USAGE.md) |
+| `qywx_bot` | 企业微信双向回调 Bot | `2.1.0` | `bot` | [README](qywx_bot/README.md) · [USAGE](qywx_bot/USAGE.md) |

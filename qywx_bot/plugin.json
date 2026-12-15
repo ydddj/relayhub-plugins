@@ -1,0 +1,136 @@
+{
+  "api_version": 2,
+  "id": "qywx_bot",
+  "name": "企业微信双向回调 Bot",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "企业微信双向加密回调（WXBizMsgCrypt）与交互运维指令插件，支持回调验证、状态/队列/路由查询、主动与被动加密回复及消息转发",
+  "runtime": "command",
+  "entrypoint": "bin/qywx-bot",
+  "capabilities": ["ingest", "monitor"],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "routes:read",
+    "queue:read",
+    "monitors:write",
+    "kv:read",
+    "kv:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/plugins/qywx_receive/verify",
+    "/api/plugins/chatbot/chat",
+    "/api/plugins/qywx_bot/callback"
+  ],
+  "public_paths": [
+    "/api/plugins/qywx_receive/verify",
+    "/api/plugins/chatbot/chat",
+    "/api/plugins/qywx_bot/callback"
+  ],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "企业微信应用与回调验签",
+        "description": "在企业微信管理后台 -> 自建应用 -> 接收消息 API 中获取 Token、EncodingAESKey 与应用凭据",
+        "fields": [
+          {
+            "key": "corp_id",
+            "label": "企业 ID (CorpID)",
+            "type": "text",
+            "required": true,
+            "placeholder": "wwxxxxxxxxxxxxxxxx",
+            "description": "企业微信 CorpID，用于回调解密后的 ReceiveId 强校验与主动发送消息"
+          },
+          {
+            "key": "agent_id",
+            "label": "应用 AgentId",
+            "type": "number",
+            "required": false,
+            "placeholder": "1000002",
+            "description": "可选；与 CorpSecret 同时配置时启用主动消息回复，未配置时自动降级为被动加密 XML 回复"
+          },
+          {
+            "key": "corp_secret",
+            "label": "应用 Secret (CorpSecret)",
+            "type": "password",
+            "secret": true,
+            "required": false,
+            "placeholder": "应用 Secret",
+            "description": "可选；用于调用企业微信 gettoken 与 message/send 主动推送回复"
+          },
+          {
+            "key": "callback_token",
+            "label": "回调 Token",
+            "type": "password",
+            "secret": true,
+            "required": true,
+            "placeholder": "企业微信回调配置中的 Token",
+            "description": "用于计算和校验企业微信 SHA1 回调签名"
+          },
+          {
+            "key": "encoding_aes_key",
+            "label": "回调 EncodingAESKey",
+            "type": "password",
+            "secret": true,
+            "required": true,
+            "placeholder": "43 位字母数字组成的 EncodingAESKey",
+            "description": "企业微信回调配置中的 43 位 AES-256 加密密钥"
+          }
+        ]
+      },
+      {
+        "title": "访问控制与路由转发",
+        "description": "控制可交互成员白名单、普通消息转发路由及回复方式",
+        "fields": [
+          {
+            "key": "allowed_users",
+            "label": "允许交互的用户白名单",
+            "type": "text",
+            "required": false,
+            "placeholder": "zhangsan,lisi",
+            "description": "可选，逗号分隔允许执行指令的企微 FromUserName；留空则允许应用可见范围内的成员"
+          },
+          {
+            "key": "forward_route",
+            "label": "普通消息转发路由",
+            "type": "route_select",
+            "required": false,
+            "description": "可选，非指令普通文本消息将通过此路由入队转发通知"
+          },
+          {
+            "key": "reply_mode",
+            "label": "消息回复模式",
+            "type": "select",
+            "default": "auto",
+            "options": [
+              { "value": "auto", "label": "自动（配置 Secret/AgentId 时主动推送，否则被动加密 XML 回复）" },
+              { "value": "active", "label": "强制主动推送（gettoken + message/send）" },
+              { "value": "passive", "label": "强制被动加密 XML 回复" }
+            ],
+            "description": "控制指令执行结果的回复方式，默认 auto 开箱即用"
+          },
+          {
+            "key": "qywx_api_base",
+            "label": "企业微信 API 基础地址",
+            "type": "text",
+            "default": "https://qyapi.weixin.qq.com",
+            "placeholder": "https://qyapi.weixin.qq.com",
+            "description": "可选，默认 https://qyapi.weixin.qq.com，可覆写为私有反代地址"
+          },
+          {
+            "key": "max_clock_skew_secs",
+            "label": "回调时间戳重放窗口（秒）",
+            "type": "number",
+            "default": 300,
+            "required": false,
+            "placeholder": "300",
+            "description": "可选，允许回调 timestamp 与当前时间的最大偏差秒数（范围 30~3600，默认 300 秒），超出返回 403 防重放"
+          }
+        ]
+      }
+    ]
+  }
+}

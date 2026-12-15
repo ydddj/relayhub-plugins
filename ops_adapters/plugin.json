@@ -1,0 +1,148 @@
+{
+  "api_version": 2,
+  "id": "ops_adapters",
+  "name": "运维三合一适配器（PVE / Watchtower / 哪吒）",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "聚合 Proxmox VE / Gotify 入站、Watchtower 容器更新报告解析、哪吒监控通知增强钩子与定时 HTTP 服务健康巡检",
+  "runtime": "command",
+  "entrypoint": "bin/ops-adapters",
+  "capabilities": [
+    "ingest",
+    "monitor",
+    "notify_hook",
+    "schedule"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "templates:render",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/service/pve/notify/{route_id}",
+    "/api/service/pve/notify/{route_id}/message",
+    "/api/service/watchtower/notify/{route_id}"
+  ],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "http_probe",
+      "name": "HTTP 服务健康巡检",
+      "interval_secs": 300,
+      "default_enabled": false,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [
+    {
+      "id": "pve.backup",
+      "name": "PVE 备份通知",
+      "event_type": "pve.backup",
+      "title_template": "{{ status_icon | default('💾') }} PVE 备份{{ status_label | default('通知') }}{% if node %} [{{ node }}]{% endif %}",
+      "body_template": "{{ ['节点：' ~ node if node else '', '状态：' ~ status_label if status_label else '', '摘要：' ~ summary if summary else '', '任务详情：' ~ detail if detail else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "pve.alert",
+      "name": "PVE 节点/集群告警",
+      "event_type": "pve.alert",
+      "title_template": "{{ level_icon | default('🚨') }} PVE {{ level_label | default('告警') }}{% if node %} [{{ node }}]{% endif %}：{{ title | default('节点异常') }}",
+      "body_template": "{{ ['级别：' ~ level if level else '', '节点/来源：' ~ source if source else '', '标题：' ~ title if title else '', message] | select | join('\n') }}"
+    },
+    {
+      "id": "pve.general",
+      "name": "PVE / Gotify 通用运维通知",
+      "event_type": "pve.general",
+      "title_template": "🖥️ {{ title | default('PVE 运维通知') }}",
+      "body_template": "{{ ['节点/来源：' ~ source if source else '', '优先级：' ~ priority if priority is defined and priority != '' else '', message] | select | join('\n') }}"
+    },
+    {
+      "id": "watchtower.updated",
+      "name": "Watchtower 容器更新完成",
+      "event_type": "watchtower.updated",
+      "title_template": "🐳 Watchtower 容器更新完成（更新 {{ updated_count | default(0) }} 个）",
+      "body_template": "{{ ['主机：' ~ host if host else '', '统计：更新 ' ~ (updated_count | default(0)) ~ ' / 失败 ' ~ (failed_count | default(0)) ~ ' / 跳过 ' ~ (skipped_count | default(0)) ~ (' / 扫描 ' ~ scanned_count if scanned_count is defined and scanned_count != '' else ''), '更新容器清单：\n' ~ updated_list if updated_list else '', summary] | select | join('\n') }}"
+    },
+    {
+      "id": "watchtower.failed",
+      "name": "Watchtower 更新失败告警",
+      "event_type": "watchtower.failed",
+      "title_template": "🚨 Watchtower 容器更新失败（失败 {{ failed_count | default(1) }} 个）",
+      "body_template": "{{ ['主机：' ~ host if host else '', '统计：失败 ' ~ (failed_count | default(0)) ~ ' / 更新 ' ~ (updated_count | default(0)) ~ ' / 跳过 ' ~ (skipped_count | default(0)), '失败容器清单：\n' ~ failed_list if failed_list else '', '已更新容器：\n' ~ updated_list if updated_list else '', summary] | select | join('\n') }}"
+    },
+    {
+      "id": "watchtower.summary",
+      "name": "Watchtower 巡检/扫描摘要",
+      "event_type": "watchtower.summary",
+      "title_template": "🐳 Watchtower 巡检摘要{% if host %} [{{ host }}]{% endif %}",
+      "body_template": "{{ ['主机：' ~ host if host else '', '统计：扫描 ' ~ (scanned_count | default(0)) ~ ' / 更新 ' ~ (updated_count | default(0)) ~ ' / 失败 ' ~ (failed_count | default(0)) ~ ' / 跳过 ' ~ (skipped_count | default(0)), summary] | select | join('\n') }}"
+    }
+  ],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "通用与哪吒监控钩子",
+        "description": "配置默认通知路由，以及 /api/service/notify 入站的哪吒监控自动增强与节点状态上报",
+        "fields": [
+          {
+            "key": "default_route",
+            "label": "默认通知路由",
+            "type": "route_select",
+            "description": "当入站路径或巡检任务未指定路由时使用的默认通知路由"
+          },
+          {
+            "key": "enable_nezha_hook",
+            "label": "启用哪吒监控钩子",
+            "type": "switch",
+            "default": true,
+            "description": "仅在命中哪吒专用路由或明确来源标识时自动规范化状态图标并上报 nezha:<node> 监控实体"
+          },
+          {
+            "key": "nezha_routes",
+            "label": "哪吒监控专用路由",
+            "type": "text",
+            "default": "",
+            "placeholder": "nezha,server_monitor",
+            "description": "可选，逗号分隔的路由 ID 白名单；命中这些路由的通知将视为哪吒监控来源"
+          },
+          {
+            "key": "nezha_keywords",
+            "label": "哪吒监控来源标识",
+            "type": "text",
+            "default": "哪吒,nezha,[哪吒],[nezha],nezha-dashboard",
+            "placeholder": "哪吒,nezha,[哪吒],[nezha],nezha-dashboard",
+            "description": "逗号分隔的显式哪吒来源标识，命中标题或正文时触发钩子（不含通用状态词，避免误伤普通告警）"
+          }
+        ]
+      },
+      {
+        "title": "HTTP 健康巡检",
+        "description": "按计划周期对目标 HTTP/HTTPS 端点执行 GET 探测，上报监控并在异常时发送脱敏告警",
+        "fields": [
+          {
+            "key": "probe_targets",
+            "label": "巡检目标列表",
+            "type": "textarea",
+            "placeholder": "主站|https://example.com/health|200\n管理后台|https://admin.example.com/ping|200",
+            "description": "每行一条：名称|https://url|期望状态码(默认200)，仅支持 http:// 与 https://"
+          },
+          {
+            "key": "probe_timeout_secs",
+            "label": "单次探测超时（秒）",
+            "type": "number",
+            "default": 8,
+            "placeholder": "8",
+            "description": "单目标 HTTP GET 超时时间，自动限幅在 1~20 秒"
+          },
+          {
+            "key": "probe_alert_route",
+            "label": "巡检异常告警路由",
+            "type": "route_select",
+            "description": "探测异常时推送告警的路由；留空则回退至默认通知路由"
+          }
+        ]
+      }
+    ]
+  }
+}

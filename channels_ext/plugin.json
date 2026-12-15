@@ -1,0 +1,294 @@
+{
+  "api_version": 2,
+  "id": "channels_ext",
+  "name": "扩展通知渠道合集",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "官方扩展输出渠道插件：提供飞书、钉钉、Discord、Email SMTP、PushDeer 与 Server酱³ 共 6 个通知渠道",
+  "runtime": "command",
+  "entrypoint": "bin/channels-ext",
+  "capabilities": ["channel"],
+  "requested_scopes": [],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [
+    {
+      "type": "feishu",
+      "label": "飞书机器人 / 应用 (feishu)",
+      "description": "支持飞书自建应用模式（App ID + App Secret + Receive ID）与自定义群机器人 Webhook 模式（可选加签）",
+      "fields": [
+        {
+          "key": "app_id",
+          "label": "App ID（应用模式）",
+          "type": "text",
+          "required": false,
+          "placeholder": "cli_xxxxxxxxxxxx",
+          "description": "飞书自建应用 App ID；填写后优先走应用接口发送"
+        },
+        {
+          "key": "app_secret",
+          "label": "App Secret（应用模式）",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "应用密钥",
+          "description": "飞书自建应用 App Secret"
+        },
+        {
+          "key": "receive_id",
+          "label": "接收对象 ID (receive_id)",
+          "type": "text",
+          "required": false,
+          "placeholder": "ou_xxxxxxxxxxxx / oc_xxxxxxxxxxxx",
+          "description": "应用模式目标接收者 ID（与 receive_id_type 匹配）"
+        },
+        {
+          "key": "receive_id_type",
+          "label": "接收对象类型 (receive_id_type)",
+          "type": "select",
+          "default": "open_id",
+          "required": false,
+          "description": "应用模式接收者 ID 类型",
+          "options": [
+            { "value": "open_id", "label": "open_id" },
+            { "value": "chat_id", "label": "chat_id" },
+            { "value": "user_id", "label": "user_id" },
+            { "value": "email", "label": "email" },
+            { "value": "union_id", "label": "union_id" }
+          ]
+        },
+        {
+          "key": "webhook_url",
+          "label": "群机器人 Webhook URL（机器人模式）",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "https://open.feishu.cn/open-apis/bot/v2/hook/xxxx",
+          "description": "未配置 App ID 时启用自定义群机器人模式"
+        },
+        {
+          "key": "secret",
+          "label": "群机器人签名密钥 (secret)",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "可选，开启签名校验时填写",
+          "description": "仅自定义群机器人模式使用，HMAC-SHA256 签名密钥"
+        },
+        {
+          "key": "api_base",
+          "label": "API 基址 (api_base)",
+          "type": "text",
+          "default": "https://open.feishu.cn",
+          "required": false,
+          "placeholder": "https://open.feishu.cn",
+          "description": "可选，自定义飞书开放平台基址（如 Lark 国际版或反代）"
+        }
+      ]
+    },
+    {
+      "type": "dingtalk",
+      "label": "钉钉机器人 (dingtalk)",
+      "description": "钉钉自定义群机器人 Markdown 推送，支持 Webhook URL 或 Access Token，以及可选加签",
+      "fields": [
+        {
+          "key": "webhook_url",
+          "label": "Webhook URL",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "https://oapi.dingtalk.com/robot/send?access_token=xxxx",
+          "description": "完整钉钉群机器人 Webhook 地址（与 Access Token 二选一）"
+        },
+        {
+          "key": "access_token",
+          "label": "Access Token",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "仅填写 access_token 参数值",
+          "description": "未填 Webhook URL 时自动拼接 {api_base}/robot/send?access_token=..."
+        },
+        {
+          "key": "secret",
+          "label": "加签密钥 (secret)",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "SECxxxxxxxxxxxx",
+          "description": "可选；留空则不加签，填写后自动计算 timestamp 与 HMAC-SHA256 sign"
+        },
+        {
+          "key": "api_base",
+          "label": "API 基址 (api_base)",
+          "type": "text",
+          "default": "https://oapi.dingtalk.com",
+          "required": false,
+          "placeholder": "https://oapi.dingtalk.com",
+          "description": "仅在使用 Access Token 模式时生效"
+        }
+      ]
+    },
+    {
+      "type": "discord",
+      "label": "Discord Webhook (discord)",
+      "description": "通过 Discord Webhook 发送富文本 Embed 卡片通知",
+      "fields": [
+        {
+          "key": "webhook_url",
+          "label": "Webhook URL",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "https://discord.com/api/webhooks/xxx/yyy",
+          "description": "Discord 频道 Webhook 地址"
+        },
+        {
+          "key": "username",
+          "label": "覆盖发送者名称 (username)",
+          "type": "text",
+          "required": false,
+          "placeholder": "RelayHub",
+          "description": "可选，自定义机器人显示名称"
+        },
+        {
+          "key": "avatar_url",
+          "label": "覆盖头像地址 (avatar_url)",
+          "type": "text",
+          "required": false,
+          "placeholder": "https://example.com/avatar.png",
+          "description": "可选，自定义机器人头像 URL"
+        }
+      ]
+    },
+    {
+      "type": "email",
+      "label": "Email SMTP 邮件 (email)",
+      "description": "通过纯 Rust TLS SMTP 客户端发送 UTF-8 通知邮件，支持多收件人与隐式 TLS / STARTTLS",
+      "fields": [
+        {
+          "key": "smtp_host",
+          "label": "SMTP 主机 (smtp_host)",
+          "type": "text",
+          "required": true,
+          "placeholder": "smtp.example.com",
+          "description": "SMTP 服务器域名或地址"
+        },
+        {
+          "key": "smtp_port",
+          "label": "SMTP 端口 (smtp_port)",
+          "type": "number",
+          "default": 465,
+          "required": false,
+          "placeholder": "465",
+          "description": "默认 465（隐式 TLS），STARTTLS 常用 587"
+        },
+        {
+          "key": "tls_mode",
+          "label": "TLS 加密模式 (tls_mode)",
+          "type": "select",
+          "default": "implicit",
+          "required": false,
+          "description": "默认 implicit（465 隐式 TLS / SMTP_SSL）",
+          "options": [
+            { "value": "implicit", "label": "implicit（隐式 TLS / 465）" },
+            { "value": "starttls", "label": "starttls（STARTTLS / 587）" },
+            { "value": "none", "label": "none（明文，仅限本地测试）" }
+          ]
+        },
+        {
+          "key": "username",
+          "label": "SMTP 用户名 (username)",
+          "type": "text",
+          "required": false,
+          "placeholder": "alerts@example.com",
+          "description": "SMTP 登录账号；留空且填写密码时默认使用发件人地址"
+        },
+        {
+          "key": "password",
+          "label": "SMTP 密码 / 授权码 (password)",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "SMTP 密码或应用专用授权码",
+          "description": "SMTP 认证密码"
+        },
+        {
+          "key": "from_email",
+          "label": "发件人地址 (from_email)",
+          "type": "text",
+          "required": true,
+          "placeholder": "alerts@example.com",
+          "description": "发件人邮箱地址"
+        },
+        {
+          "key": "to_email",
+          "label": "收件人地址 (to_email)",
+          "type": "text",
+          "required": true,
+          "placeholder": "ops@example.com, admin@example.com",
+          "description": "目标收件人邮箱，支持英文逗号分隔多个地址"
+        }
+      ]
+    },
+    {
+      "type": "pushdeer",
+      "label": "PushDeer (pushdeer)",
+      "description": "PushDeer 无 App 推送服务，支持自建服务端点与 Markdown 正文",
+      "fields": [
+        {
+          "key": "pushkey",
+          "label": "PushKey (pushkey)",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "PDUxxxxxxxxxxxxxxxx",
+          "description": "PushDeer 推送密钥"
+        },
+        {
+          "key": "endpoint",
+          "label": "接口地址 (endpoint)",
+          "type": "text",
+          "default": "https://api2.pushdeer.com/message/push",
+          "required": false,
+          "placeholder": "https://api2.pushdeer.com/message/push",
+          "description": "可选，自建 PushDeer 推送接口地址"
+        }
+      ]
+    },
+    {
+      "type": "serverchan3",
+      "label": "Server酱³ (serverchan3)",
+      "description": "Server酱³ 推送通道，支持从 sctp<uid>t... 自动提取 UID 或手动指定",
+      "fields": [
+        {
+          "key": "sendkey",
+          "label": "SendKey (sendkey)",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "sctp12345txxxxxxxxxx",
+          "description": "Server酱³ SendKey"
+        },
+        {
+          "key": "uid",
+          "label": "UID (可选)",
+          "type": "text",
+          "required": false,
+          "placeholder": "留空时自动从 sctp<uid>t... 提取",
+          "description": "可选，手动覆盖 Server酱³ UID"
+        },
+        {
+          "key": "endpoint",
+          "label": "自定义接口地址 (endpoint)",
+          "type": "text",
+          "default": "",
+          "required": false,
+          "placeholder": "可选，覆写完整发送 URL",
+          "description": "可选，用于代理或本地测试覆写发送地址"
+        }
+      ]
+    }
+  ]
+}
