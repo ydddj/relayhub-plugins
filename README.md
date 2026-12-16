@@ -21,6 +21,7 @@ RelayHub `v2.1.0+` 默认内置该订阅地址，打开 Web 控制台 **插件�
 | `muse_inbox` | Muse 收件箱 | `2.1.0` | `bot` | [README](muse_inbox/README.md) · [USAGE](muse_inbox/USAGE.md) |
 | `ndu_monitor` | NDU 更新监控 | `2.1.0` | `monitor` | [README](ndu_monitor/README.md) · [USAGE](ndu_monitor/USAGE.md) |
 | `ops_adapters` | 运维三合一适配器（PVE / Watchtower / 哪吒） | `2.1.0` | `ops` | [README](ops_adapters/README.md) · [USAGE](ops_adapters/USAGE.md) |
+| `public_ip_monitor` | 公网 IP 变更监控 | `2.1.0` | `monitor` | [README](public_ip_monitor/README.md) · [USAGE](public_ip_monitor/USAGE.md) |
 | `qywx_bot` | 企业微信双向回调 Bot | `2.1.0` | `bot` | [README](qywx_bot/README.md) · [USAGE](qywx_bot/USAGE.md) |
 | `silence_oncall` | 静默排班与值班分派 | `2.1.0` | `ops` | [README](silence_oncall/README.md) · [USAGE](silence_oncall/USAGE.md) |
 | `webhook_studio` | 多源 Webhook 接入与调试台 | `2.1.0` | `ops` | [README](webhook_studio/README.md) · [USAGE](webhook_studio/USAGE.md) |

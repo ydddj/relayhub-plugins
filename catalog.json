@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "release": "plugins-v2.1.0",
-  "generated_at": "2026-12-16T02:01:09Z",
+  "generated_at": "2026-12-16T09:01:12Z",
   "plugins": [
     {
       "id": "analytics_dashboard",
@@ -207,6 +207,35 @@
           "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/ops_adapters-2.1.0-linux-arm64.tar.gz",
           "sha256": "60f7209d33d76ae1bc15d918929da21d1cdebfff463792df4380bf9dc60f460c",
           "size": 1474688
+        }
+      }
+    },
+    {
+      "id": "public_ip_monitor",
+      "name": "公网 IP 变更监控",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "定时通过多源探测本机出口公网 IPv4/IPv6，发生变更时经指定路由发送通知，并同步上报 RelayHub Monitor 状态（全源探测失败时上报 down）",
+      "category": "monitor",
+      "capabilities": [
+        "schedule",
+        "monitor"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/public_ip_monitor-2.1.0-linux-amd64.tar.gz",
+          "sha256": "0dfbbccccb8cd0ce84a25d6244fd6f6013485015cc676328fe3e4cb4dc07c553",
+          "size": 1286813
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/public_ip_monitor-2.1.0-linux-arm64.tar.gz",
+          "sha256": "6dc99791f2609e769013862fd82a32989555d0f2e2bc81927f725cec47dd8b36",
+          "size": 1221862
         }
       }
     },

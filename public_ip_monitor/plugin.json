@@ -1,0 +1,115 @@
+{
+  "api_version": 2,
+  "id": "public_ip_monitor",
+  "name": "公网 IP 变更监控",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "定时通过多源探测本机出口公网 IPv4/IPv6，发生变更时经指定路由发送通知，并同步上报 RelayHub Monitor 状态（全源探测失败时上报 down）",
+  "runtime": "command",
+  "entrypoint": "bin/public_ip_monitor",
+  "capabilities": [
+    "schedule",
+    "monitor"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "check_public_ip",
+      "name": "公网 IP 变更检测",
+      "interval_secs": 300,
+      "default_enabled": true,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "基础设置",
+        "description": "控制探测开关、通知路由与线路标识；首次建立基线默认静默记录，变更时推送通知",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用公网 IP 监控",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后定时任务将直接跳过探测"
+          },
+          {
+            "key": "route_id",
+            "label": "通知路由",
+            "type": "route_select",
+            "default": "",
+            "description": "公网 IP 变更时发送通知的 RelayHub 路由 ID（例如绑定公网变更通知路由）"
+          },
+          {
+            "key": "custom_label",
+            "label": "线路标识名称",
+            "type": "text",
+            "default": "家庭宽带",
+            "placeholder": "家庭宽带",
+            "description": "用于通知标题与监控项名称标识，例如 [公网IP变更] 家庭宽带 IPv4 已变化"
+          },
+          {
+            "key": "notify_on_initial",
+            "label": "首次建立基线时发送通知",
+            "type": "switch",
+            "default": false,
+            "description": "关闭时首次运行仅静默保存基线并上报监控 up；开启后首次记录也会推送通知"
+          }
+        ]
+      },
+      {
+        "title": "协议族与多源探测配置",
+        "description": "按行配置多个公网 IP 查询源，探测时按顺序依次尝试并在失败、超时或返回非公网文本时自动降级",
+        "fields": [
+          {
+            "key": "ipv4_enabled",
+            "label": "监控公网 IPv4",
+            "type": "switch",
+            "default": true,
+            "description": "启用后定时探测出口公网 IPv4 并上报 public_ip_monitor:ipv4 监控状态"
+          },
+          {
+            "key": "ipv4_sources",
+            "label": "IPv4 探测源列表",
+            "type": "textarea",
+            "default": "https://api.ipify.org\nhttps://ifconfig.me/ip\nhttps://icanhazip.com\nhttps://api-ipv4.ip.sb/ip",
+            "placeholder": "https://api.ipify.org\nhttps://ifconfig.me/ip\nhttps://icanhazip.com\nhttps://api-ipv4.ip.sb/ip",
+            "description": "每行一个 http/https 探测地址，按顺序降级尝试"
+          },
+          {
+            "key": "ipv6_enabled",
+            "label": "监控公网 IPv6",
+            "type": "switch",
+            "default": false,
+            "description": "启用后定时探测出口公网 IPv6 并上报 public_ip_monitor:ipv6 监控状态"
+          },
+          {
+            "key": "ipv6_sources",
+            "label": "IPv6 探测源列表",
+            "type": "textarea",
+            "default": "https://api64.ipify.org\nhttps://api-ipv6.ip.sb/ip",
+            "placeholder": "https://api64.ipify.org\nhttps://api-ipv6.ip.sb/ip",
+            "description": "每行一个 http/https 探测地址，按顺序降级尝试"
+          },
+          {
+            "key": "timeout_secs",
+            "label": "单源请求超时（秒）",
+            "type": "number",
+            "default": 8,
+            "placeholder": "8",
+            "description": "单个探测源的 HTTP 超时时间，允许范围 2-30 秒，默认 8 秒"
+          }
+        ]
+      }
+    ]
+  }
+}
