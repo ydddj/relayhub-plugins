@@ -1,0 +1,222 @@
+{
+  "api_version": 2,
+  "id": "webhook_studio",
+  "name": "多源 Webhook 接入与调试台",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "统一接入 Prometheus Alertmanager、Grafana、Uptime Kuma、GitHub、GitLab 与通用 JSON Webhook，内置 fail-closed 强验签、零密钥外链净化与交互式 Payload 调试台",
+  "runtime": "command",
+  "entrypoint": "bin/webhook_studio",
+  "capabilities": [
+    "ingest",
+    "ui",
+    "monitor"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "routes:read",
+    "kv:read",
+    "kv:write",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/plugins/webhook_studio/{source}",
+    "/api/plugins/webhook_studio/{source}/{route_id}"
+  ],
+  "public_paths": [
+    "/api/plugins/webhook_studio/{source}",
+    "/api/plugins/webhook_studio/{source}/{route_id}"
+  ],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [],
+  "ui": {
+    "dir": "ui",
+    "entry": "index.html",
+    "title": "Webhook 接入与调试台"
+  },
+  "config_schema": {
+    "sections": [
+      {
+        "title": "接入开关与强鉴权密钥（Fail-Closed）",
+        "description": "外部 Webhook 入口强制要求配置并校验密钥，未配置密钥时默认返回 403 拒绝公网写入；留空或保持 <redacted> 则不修改已保存密钥",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用 Webhook 接入",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后所有外部 Webhook 回调返回 503，但本地调试台与健康检查仍可用"
+          },
+          {
+            "key": "ingest_secret",
+            "label": "通用共享接入密钥（ingest_secret）",
+            "type": "password",
+            "secret": true,
+            "default": "",
+            "placeholder": "用于 Alertmanager / Grafana / Uptime Kuma / Generic",
+            "description": "通过 X-Webhook-Secret 请求头或 ?secret= 参数传递（恒定时间校验，绝不落盘或回显）"
+          },
+          {
+            "key": "github_webhook_secret",
+            "label": "GitHub Webhook Secret",
+            "type": "password",
+            "secret": true,
+            "default": "",
+            "placeholder": "用于 X-Hub-Signature-256 HMAC-SHA256 验签",
+            "description": "对原始请求体执行 HMAC-SHA256 恒定时间验签；未配置时拒绝接入"
+          },
+          {
+            "key": "github_allow_ingest_secret_fallback",
+            "label": "允许 GitHub 回退使用通用接入密钥",
+            "type": "switch",
+            "default": false,
+            "description": "仅当未单独配置 GitHub Webhook Secret 且显式开启本开关时，才使用 ingest_secret 校验 X-Hub-Signature-256"
+          },
+          {
+            "key": "gitlab_webhook_token",
+            "label": "GitLab Secret Token",
+            "type": "password",
+            "secret": true,
+            "default": "",
+            "placeholder": "用于 X-Gitlab-Token 恒定时间校验",
+            "description": "留空时若已配置通用 ingest_secret 将回退使用 ingest_secret 校验 X-Gitlab-Token"
+          }
+        ]
+      },
+      {
+        "title": "路由分发与路径覆写策略",
+        "description": "路由优先级：URL 路径 {route_id}（需开启覆写开关并通过白名单校验） > 按业务源独立路由 > 默认路由",
+        "fields": [
+          {
+            "key": "default_route_id",
+            "label": "默认通知路由",
+            "type": "route_select",
+            "default": "",
+            "description": "当路径与业务源均未指定路由时使用的默认 RelayHub 路由"
+          },
+          {
+            "key": "allow_path_route_override",
+            "label": "允许 URL 路径 {route_id} 指定路由",
+            "type": "switch",
+            "default": false,
+            "description": "关闭时调用 /api/plugins/webhook_studio/{source}/{route_id} 将返回 403"
+          },
+          {
+            "key": "allowed_route_ids",
+            "label": "允许路径覆写的路由白名单",
+            "type": "text",
+            "default": "",
+            "placeholder": "ops-critical,dev-ci,oncall",
+            "description": "逗号分隔的路由 ID 白名单；开启路径覆写时必须配置至少一个有效路由 ID，留空或仅含无效项将默认拒绝（Fail-Closed）"
+          },
+          {
+            "key": "route_alertmanager",
+            "label": "Alertmanager 专属路由",
+            "type": "route_select",
+            "default": "",
+            "description": "可选，覆写 Alertmanager 告警的默认投递路由"
+          },
+          {
+            "key": "route_grafana",
+            "label": "Grafana 专属路由",
+            "type": "route_select",
+            "default": "",
+            "description": "可选，覆写 Grafana 告警的默认投递路由"
+          },
+          {
+            "key": "route_uptime_kuma",
+            "label": "Uptime Kuma 专属路由",
+            "type": "route_select",
+            "default": "",
+            "description": "可选，覆写 Uptime Kuma 探活通知的默认投递路由"
+          },
+          {
+            "key": "route_github",
+            "label": "GitHub 专属路由",
+            "type": "route_select",
+            "default": "",
+            "description": "可选，覆写 GitHub 事件通知的默认投递路由"
+          },
+          {
+            "key": "route_gitlab",
+            "label": "GitLab 专属路由",
+            "type": "route_select",
+            "default": "",
+            "description": "可选，覆写 GitLab 事件通知的默认投递路由"
+          },
+          {
+            "key": "route_generic",
+            "label": "通用 JSON 专属路由",
+            "type": "route_select",
+            "default": "",
+            "description": "可选，覆写 Generic 通用源通知的默认投递路由"
+          }
+        ]
+      },
+      {
+        "title": "通知渲染与通用 JSON 点路径映射",
+        "description": "控制消息截断上限与 generic 源的自定义字段点路径映射（如 data.alert.title）",
+        "fields": [
+          {
+            "key": "title_prefix",
+            "label": "全局标题前缀",
+            "type": "text",
+            "default": "",
+            "placeholder": "[Ops]",
+            "description": "可选，自动拼接到每条通知标题前"
+          },
+          {
+            "key": "max_alerts_per_message",
+            "label": "单条消息最多展示告警数",
+            "type": "number",
+            "default": 5,
+            "placeholder": "5",
+            "description": "Alertmanager / Grafana 批量告警展示上限（范围 1-20，超出自动折叠计数）"
+          },
+          {
+            "key": "max_content_bytes",
+            "label": "通知正文最大字节数",
+            "type": "number",
+            "default": 3500,
+            "placeholder": "3500",
+            "description": "UTF-8 安全截断上限（范围 256-8000，默认 3500）"
+          },
+          {
+            "key": "generic_title_path",
+            "label": "Generic 标题点路径",
+            "type": "text",
+            "default": "",
+            "placeholder": "data.title",
+            "description": "留空时自动探测 title / subject / summary / event / name"
+          },
+          {
+            "key": "generic_content_path",
+            "label": "Generic 正文点路径",
+            "type": "text",
+            "default": "",
+            "placeholder": "data.message",
+            "description": "留空时自动探测 content / message / body / text / description"
+          },
+          {
+            "key": "generic_level_path",
+            "label": "Generic 级别点路径",
+            "type": "text",
+            "default": "",
+            "placeholder": "data.severity",
+            "description": "留空时自动探测 level / severity / status / state"
+          },
+          {
+            "key": "generic_link_path",
+            "label": "Generic 外链点路径",
+            "type": "text",
+            "default": "",
+            "placeholder": "data.url",
+            "description": "留空时自动探测 url / link / externalURL / html_url（仅放行无凭据 http/https）"
+          }
+        ]
+      }
+    ]
+  }
+}

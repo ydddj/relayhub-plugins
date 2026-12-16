@@ -1,0 +1,167 @@
+{
+  "api_version": 2,
+  "id": "silence_oncall",
+  "name": "静默排班与值班分派",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "提供周期性静默窗口（含跨午夜）、一次性维护日历、紧急关键词穿透与值班轮换自动分派，并附带独立可视化排班与模拟器页面",
+  "runtime": "command",
+  "entrypoint": "bin/silence_oncall",
+  "capabilities": [
+    "notify_hook",
+    "schedule",
+    "monitor",
+    "ui"
+  ],
+  "requested_scopes": [
+    "kv:read",
+    "kv:write",
+    "monitors:write",
+    "routes:read"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "oncall_status_sync",
+      "name": "值班与静默窗口状态巡检",
+      "interval_secs": 300,
+      "default_enabled": true,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [],
+  "ui": {
+    "dir": "ui",
+    "entry": "index.html",
+    "title": "排班与静默日历"
+  },
+  "config_schema": {
+    "sections": [
+      {
+        "title": "基础与时区设置",
+        "description": "配置全局启停、本地时区偏移与紧急穿透白名单；建议使用顶部「排班与静默日历」独立页面进行可视化配置",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用静默与值班拦截",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后所有通知直接放行，不做静默拦截或值班改写"
+          },
+          {
+            "key": "timezone_offset_minutes",
+            "label": "时区偏移（分钟）",
+            "type": "number",
+            "default": 480,
+            "placeholder": "480",
+            "description": "相对于 UTC 的分钟偏移，默认 480（UTC+8 上海时区），范围 -720 到 840"
+          },
+          {
+            "key": "bypass_keywords",
+            "label": "紧急穿透关键词",
+            "type": "textarea",
+            "default": "P0,CRITICAL,紧急,宕机",
+            "placeholder": "P0,CRITICAL,紧急,宕机",
+            "description": "逗号或换行分隔，大小写不敏感；标题或正文命中任一关键词时强制穿透静默与维护窗口"
+          },
+          {
+            "key": "mark_bypass_title",
+            "label": "紧急穿透时标注标题前缀",
+            "type": "switch",
+            "default": true,
+            "description": "开启后，在静默/维护窗口内触发紧急穿透的通知将在标题前自动添加 [紧急穿透] 前缀"
+          }
+        ]
+      },
+      {
+        "title": "周期性静默规则与维护窗口",
+        "description": "支持 JSON 数组配置；跨午夜窗口如 23:00 至 07:00 会自动按本地时区跨越次日清晨计算",
+        "fields": [
+          {
+            "key": "quiet_rules",
+            "label": "周期性静默规则（JSON 数组）",
+            "type": "textarea",
+            "default": "[]",
+            "placeholder": "[{\"id\":\"night\",\"name\":\"夜间静默\",\"enabled\":true,\"days\":[1,2,3,4,5],\"start\":\"23:00\",\"end\":\"07:00\",\"route_patterns\":[],\"keyword_filters\":[]}]",
+            "description": "字段：id, name, enabled, days(1..7), start(HH:MM), end(HH:MM), route_patterns, keyword_filters"
+          },
+          {
+            "key": "maintenance_windows",
+            "label": "一次性维护窗口（JSON 数组）",
+            "type": "textarea",
+            "default": "[]",
+            "placeholder": "[{\"id\":\"mw1\",\"name\":\"数据库维护\",\"enabled\":true,\"start_at\":\"2026-12-20 02:00\",\"end_at\":\"2026-12-20 04:00\",\"route_patterns\":[],\"reason\":\"例行升级\"}]",
+            "description": "字段：id, name, enabled, start_at(RFC3339 或 YYYY-MM-DD HH:MM), end_at, route_patterns, reason"
+          }
+        ]
+      },
+      {
+        "title": "值班轮换与通知改写",
+        "description": "配置按天/按周轮换的值班成员表、临时顶班覆盖与通知注入模板",
+        "fields": [
+          {
+            "key": "oncall_enabled",
+            "label": "启用值班人注入",
+            "type": "switch",
+            "default": true,
+            "description": "开启后，放行通知时自动将当前值班人信息注入标题或正文"
+          },
+          {
+            "key": "rotation_mode",
+            "label": "轮换周期",
+            "type": "select",
+            "default": "weekly",
+            "options": [
+              { "value": "daily", "label": "按天轮换（daily）" },
+              { "value": "weekly", "label": "按周轮换（weekly）" }
+            ],
+            "description": "决定值班成员按自然日还是按 7 天周期轮换"
+          },
+          {
+            "key": "rotation_start_date",
+            "label": "轮换起始日期",
+            "type": "text",
+            "default": "2026-01-01",
+            "placeholder": "YYYY-MM-DD",
+            "description": "按配置时区计算的轮换起点日期（YYYY-MM-DD），第 0 周期对应首位成员"
+          },
+          {
+            "key": "oncall_title_template",
+            "label": "标题前缀模板",
+            "type": "text",
+            "default": "[值班: {name}] ",
+            "placeholder": "[值班: {name}] ",
+            "description": "留空则不修改标题；支持占位符 {name}、{contact}、{user_id}、{note}"
+          },
+          {
+            "key": "oncall_content_template",
+            "label": "正文追加模板",
+            "type": "textarea",
+            "default": "\n\n---\n当前值班：{name}（{contact}）",
+            "placeholder": "\\n\\n当前值班：{name}（{contact}）",
+            "description": "留空则不追加正文；支持占位符 {name}、{contact}、{user_id}、{note}"
+          },
+          {
+            "key": "oncall_members",
+            "label": "值班成员列表（JSON 数组）",
+            "type": "textarea",
+            "default": "[]",
+            "placeholder": "[{\"name\":\"张三\",\"contact\":\"13800000001\",\"user_id\":\"zhangsan\",\"note\":\"主值班\"}]",
+            "description": "字段：name, contact, user_id, note；按数组顺序轮换"
+          },
+          {
+            "key": "oncall_overrides",
+            "label": "临时顶班覆盖（JSON 数组）",
+            "type": "textarea",
+            "default": "[]",
+            "placeholder": "[{\"id\":\"ov1\",\"start_date\":\"2026-12-24\",\"end_date\":\"2026-12-26\",\"name\":\"李四\",\"contact\":\"13800000002\",\"user_id\":\"lisi\",\"note\":\"节假日顶班\"}]",
+            "description": "字段：id, start_date(YYYY-MM-DD), end_date(YYYY-MM-DD), name, contact, user_id, note"
+          }
+        ]
+      }
+    ]
+  }
+}

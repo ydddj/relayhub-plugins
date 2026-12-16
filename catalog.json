@@ -1,8 +1,40 @@
 {
   "schema_version": 1,
   "release": "plugins-v2.1.0",
-  "generated_at": "2026-12-15T22:13:58Z",
+  "generated_at": "2026-12-16T02:01:09Z",
   "plugins": [
+    {
+      "id": "analytics_dashboard",
+      "name": "多维统计大盘与告警报表",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "只读观测全站告警流量，提供 24h/7d 多维聚合统计、纯 SVG 自托管可视化大盘、定时日报/周报推送与防公式注入 CSV/JSON 报表导出",
+      "category": "monitor",
+      "capabilities": [
+        "notify_hook",
+        "schedule",
+        "monitor",
+        "ui"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "monitors:write",
+        "routes:read"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/analytics_dashboard-2.1.0-linux-amd64.tar.gz",
+          "sha256": "f7a2c522038d883775108a2c3614d92213f7eefb7e244c4150f971eeec17021f",
+          "size": 349871
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/analytics_dashboard-2.1.0-linux-arm64.tar.gz",
+          "sha256": "0019230eb507a82a8a2511cfb785ee7fa62cc5298cf03c675175730da8ee8659",
+          "size": 338150
+        }
+      }
+    },
     {
       "id": "baiyun_traffic",
       "name": "白菜云流量监控",
@@ -208,6 +240,72 @@
           "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/qywx_bot-2.1.0-linux-arm64.tar.gz",
           "sha256": "969bdc1dd260e2173004bd91880c7d2f8ac56d734ebe059c1db3df81cbd4f866",
           "size": 1119917
+        }
+      }
+    },
+    {
+      "id": "silence_oncall",
+      "name": "静默排班与值班分派",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "提供周期性静默窗口（含跨午夜）、一次性维护日历、紧急关键词穿透与值班轮换自动分派，并附带独立可视化排班与模拟器页面",
+      "category": "ops",
+      "capabilities": [
+        "notify_hook",
+        "schedule",
+        "monitor",
+        "ui"
+      ],
+      "requested_scopes": [
+        "kv:read",
+        "kv:write",
+        "monitors:write",
+        "routes:read"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/silence_oncall-2.1.0-linux-amd64.tar.gz",
+          "sha256": "68ed24fb2af32e4e948e0df9c4b16d0323671c604c45cf8ad61ff8f1c24dc314",
+          "size": 311736
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/silence_oncall-2.1.0-linux-arm64.tar.gz",
+          "sha256": "68bf55ae30f12d9c45c0c9756365b03ddb8f568687192e8eed52fca25b2814f9",
+          "size": 300103
+        }
+      }
+    },
+    {
+      "id": "webhook_studio",
+      "name": "多源 Webhook 接入与调试台",
+      "version": "2.1.0",
+      "api_version": 2,
+      "min_relayhub_version": "2.0.0",
+      "description": "统一接入 Prometheus Alertmanager、Grafana、Uptime Kuma、GitHub、GitLab 与通用 JSON Webhook，内置 fail-closed 强验签、零密钥外链净化与交互式 Payload 调试台",
+      "category": "ops",
+      "capabilities": [
+        "ingest",
+        "ui",
+        "monitor"
+      ],
+      "requested_scopes": [
+        "deliveries:enqueue",
+        "routes:read",
+        "kv:read",
+        "kv:write",
+        "monitors:write"
+      ],
+      "downloads": {
+        "linux-amd64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/webhook_studio-2.1.0-linux-amd64.tar.gz",
+          "sha256": "6f25efbc2e07824722821ffe8f54201f79d940baa829a9fb18a0ab5cd48c4acb",
+          "size": 331833
+        },
+        "linux-arm64": {
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.1.0/webhook_studio-2.1.0-linux-arm64.tar.gz",
+          "sha256": "4da78e5d195e9ed9f62d0ed074cbc03ab7fb56f3b669077562040810bd0b831b",
+          "size": 321000
         }
       }
     }

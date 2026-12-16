@@ -1,0 +1,174 @@
+{
+  "api_version": 2,
+  "id": "analytics_dashboard",
+  "name": "多维统计大盘与告警报表",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "只读观测全站告警流量，提供 24h/7d 多维聚合统计、纯 SVG 自托管可视化大盘、定时日报/周报推送与防公式注入 CSV/JSON 报表导出",
+  "runtime": "command",
+  "entrypoint": "bin/analytics_dashboard",
+  "capabilities": [
+    "notify_hook",
+    "schedule",
+    "monitor",
+    "ui"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "monitors:write",
+    "routes:read"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "analytics_report_sync",
+      "name": "多维统计上报与定时日报/周报",
+      "interval_secs": 300,
+      "default_enabled": true,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [],
+  "ui": {
+    "dir": "ui",
+    "entry": "index.html",
+    "title": "统计大盘与报表"
+  },
+  "config_schema": {
+    "sections": [
+      {
+        "title": "采集与保留窗口",
+        "description": "配置全局统计启停、本地时区偏移与滚动窗口保留时长；插件仅做只读聚合统计，绝不阻断通知且绝不落盘原始正文或密钥",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用多维统计采样",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后不再采样新事件，但已统计的历史聚合数据仍可在大盘查看与导出"
+          },
+          {
+            "key": "timezone_offset_minutes",
+            "label": "时区偏移（分钟）",
+            "type": "number",
+            "default": 480,
+            "placeholder": "480",
+            "description": "相对于 UTC 的分钟偏移，默认 480（UTC+8 上海时区），范围 -720 到 840"
+          },
+          {
+            "key": "retention_days",
+            "label": "按天统计保留天数",
+            "type": "number",
+            "default": 30,
+            "placeholder": "30",
+            "description": "滚动保留最近 N 天的按天聚合数据（范围 1-90，默认 30）"
+          },
+          {
+            "key": "retention_hours",
+            "label": "按小时统计保留小时数",
+            "type": "number",
+            "default": 48,
+            "placeholder": "48",
+            "description": "滚动保留最近 N 小时的按小时聚合数据（范围 6-168，默认 48）"
+          }
+        ]
+      },
+      {
+        "title": "定时日报与周报推送",
+        "description": "按本地时区定时生成告警统计摘要，通过目标路由自动入队投递，内置周期去重防止重复发送",
+        "fields": [
+          {
+            "key": "report_route_id",
+            "label": "报表推送目标路由",
+            "type": "route_select",
+            "default": "",
+            "description": "选择接收日报与周报摘要的 RelayHub 通知路由；留空时仅更新监控指标而不推送消息"
+          },
+          {
+            "key": "daily_report_enabled",
+            "label": "启用每日告警日报",
+            "type": "switch",
+            "default": false,
+            "description": "每日到达设定时刻后发送过去 24 小时统计摘要（每日仅发送一次）"
+          },
+          {
+            "key": "daily_report_time",
+            "label": "日报发送时间（HH:MM）",
+            "type": "text",
+            "default": "09:00",
+            "placeholder": "09:00",
+            "description": "24 小时制本地时间，例如 09:00"
+          },
+          {
+            "key": "weekly_report_enabled",
+            "label": "启用每周告警周报",
+            "type": "switch",
+            "default": false,
+            "description": "每周指定星期到达设定时刻后发送过去 7 天统计摘要（每周仅发送一次）"
+          },
+          {
+            "key": "weekly_report_weekday",
+            "label": "周报发送星期",
+            "type": "select",
+            "default": "1",
+            "options": [
+              { "value": "1", "label": "周一" },
+              { "value": "2", "label": "周二" },
+              { "value": "3", "label": "周三" },
+              { "value": "4", "label": "周四" },
+              { "value": "5", "label": "周五" },
+              { "value": "6", "label": "周六" },
+              { "value": "7", "label": "周日" }
+            ],
+            "description": "每周触发周报的星期几（默认周一）"
+          },
+          {
+            "key": "weekly_report_time",
+            "label": "周报发送时间（HH:MM）",
+            "type": "text",
+            "default": "09:30",
+            "placeholder": "09:30",
+            "description": "24 小时制本地时间，例如 09:30"
+          }
+        ]
+      },
+      {
+        "title": "级别与分类识别词典",
+        "description": "逗号或换行分隔，大小写不敏感；仅用于在内存中统计计数，绝不保存原始文本",
+        "fields": [
+          {
+            "key": "critical_keywords",
+            "label": "严重/高危关键词（critical）",
+            "type": "textarea",
+            "default": "P0,CRITICAL,FATAL,EMERGENCY,紧急,严重,宕机,崩溃,不可用,FAILED",
+            "description": "命中后计入严重告警级别"
+          },
+          {
+            "key": "warning_keywords",
+            "label": "告警/异常关键词（warning）",
+            "type": "textarea",
+            "default": "P1,WARN,WARNING,告警,异常,超时,偏高,抖动,降级,慢查询",
+            "description": "未命中恢复或严重词时，命中后计入警告级别"
+          },
+          {
+            "key": "recovery_keywords",
+            "label": "恢复/正常关键词（recovery）",
+            "type": "textarea",
+            "default": "RESOLVED,RECOVERED,恢复,已解决,已恢复,恢复正常",
+            "description": "优先识别恢复类通知，避免将“宕机已恢复”误计为严重告警"
+          },
+          {
+            "key": "category_keywords",
+            "label": "业务分类标签词典",
+            "type": "textarea",
+            "default": "数据库,磁盘,内存,CPU,网络,容器,证书,备份,队列,接口",
+            "description": "统计各业务域命中分布（仅统计词典命中次数）"
+          }
+        ]
+      }
+    ]
+  }
+}
