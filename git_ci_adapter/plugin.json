@@ -1,0 +1,226 @@
+{
+  "api_version": 2,
+  "id": "git_ci_adapter",
+  "name": "Git 与 CI/CD 入站适配器",
+  "version": "2.3.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "统一接收 GitHub、GitLab、Gitea/Forgejo、Woodpecker CI 与 Drone CI Webhook，支持按源独立常量时间验签、分支/Bot/失败CI 降噪过滤、安全外链清洗、规范化严重级别与去重指纹投递",
+  "runtime": "command",
+  "entrypoint": "bin/git_ci_adapter",
+  "capabilities": [
+    "ingest",
+    "monitor"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "templates:render",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/service/git-ci/notify/{source}/{route_id}",
+    "/api/service/git-ci/notify/{route_id}",
+    "/api/service/git-ci/notify"
+  ],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [
+    {
+      "id": "git_ci.push",
+      "name": "Git 代码推送 / 标签推送",
+      "event_type": "git_ci.push",
+      "title_template": "{{ status_icon | default('📦') }} [{{ provider_label | default('Git') }}] {% if is_forced %}强制推送{% else %}代码推送{% endif %}：{{ repo | default('unknown') }}{% if branch %} ({{ branch }}){% endif %}",
+      "body_template": "{{ ['平台：' ~ provider_label if provider_label else '', '仓库：' ~ repo if repo else '', '分支/标签：' ~ branch if branch else '', '提交者：' ~ actor if actor else '', '提交：' ~ commit_short if commit_short else '', '状态：' ~ status if status else '', '摘要：' ~ summary if summary else '', '详情：' ~ details if details else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "git_ci.pull_request",
+      "name": "PR / MR 变更通知",
+      "event_type": "git_ci.pull_request",
+      "title_template": "{{ status_icon | default('🔀') }} [{{ provider_label | default('Git') }}] {{ title | default('PR/MR 变更') }}",
+      "body_template": "{{ ['平台：' ~ provider_label if provider_label else '', '仓库：' ~ repo if repo else '', '分支：' ~ branch if branch else '', '动作：' ~ action if action else '', '操作者：' ~ actor if actor else '', '状态：' ~ status if status else '', '摘要：' ~ summary if summary else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "git_ci.issue",
+      "name": "Issue 变更通知",
+      "event_type": "git_ci.issue",
+      "title_template": "{{ status_icon | default('📝') }} [{{ provider_label | default('Git') }}] {{ title | default('Issue 变更') }}",
+      "body_template": "{{ ['平台：' ~ provider_label if provider_label else '', '仓库：' ~ repo if repo else '', '动作：' ~ action if action else '', '操作者：' ~ actor if actor else '', '标签：' ~ labels if labels else '', '摘要：' ~ summary if summary else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "git_ci.release",
+      "name": "版本发布通知",
+      "event_type": "git_ci.release",
+      "title_template": "{{ status_icon | default('🚀') }} [{{ provider_label | default('Git') }}] {{ title | default('版本发布') }}",
+      "body_template": "{{ ['平台：' ~ provider_label if provider_label else '', '仓库：' ~ repo if repo else '', '标签：' ~ branch if branch else '', '发布者：' ~ actor if actor else '', '状态：' ~ status if status else '', '说明：' ~ summary if summary else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "git_ci.ci",
+      "name": "CI/CD 构建与流水线通知",
+      "event_type": "git_ci.ci",
+      "title_template": "{{ status_icon | default('⚙️') }} [{{ provider_label | default('CI') }}] {{ title | default('流水线状态更新') }}",
+      "body_template": "{{ ['平台：' ~ provider_label if provider_label else '', '仓库：' ~ repo if repo else '', '分支：' ~ branch if branch else '', '状态：' ~ status if status else '', '级别：' ~ severity if severity else '', '触发者：' ~ actor if actor else '', '提交：' ~ commit_short if commit_short else '', '耗时：' ~ duration if duration else '', '摘要：' ~ summary if summary else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "git_ci.ping",
+      "name": "Webhook 连通性测试",
+      "event_type": "git_ci.ping",
+      "title_template": "{{ status_icon | default('🏓') }} [{{ provider_label | default('Git') }}] Webhook 连通性测试：{{ repo | default('ping') }}",
+      "body_template": "{{ ['平台：' ~ provider_label if provider_label else '', '仓库：' ~ repo if repo else '', '触发者：' ~ actor if actor else '', '说明：' ~ summary if summary else ''] | select | join('\n') }}"
+    }
+  ],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "入站验签密钥（按平台独立或通用回退）",
+        "description": "配置后将对对应平台 Webhook 执行恒定时间验签，缺失签名或校验失败一律拒绝；所有密钥绝不回显或写入日志",
+        "fields": [
+          {
+            "key": "default_secret",
+            "label": "通用回退密钥（default_secret）",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "平台独立密钥留空时自动回退使用",
+            "description": "当某平台未单独配置密钥时作为回退验签密钥；支持常量时间 HMAC-SHA256 或 Token 校验"
+          },
+          {
+            "key": "github_secret",
+            "label": "GitHub Webhook Secret",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Hub-Signature-256 (sha256=<hex>)",
+            "description": "GitHub 仓库/组织 Webhook Secret，执行 HMAC-SHA256 恒定时间验签"
+          },
+          {
+            "key": "gitlab_secret",
+            "label": "GitLab Secret Token",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Gitlab-Token",
+            "description": "GitLab Webhook Secret Token，执行恒定时间比对"
+          },
+          {
+            "key": "gitea_secret",
+            "label": "Gitea / Forgejo Webhook Secret",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Gitea-Signature / X-Forgejo-Signature / X-Hub-Signature-256",
+            "description": "兼容裸 hex 与 sha256=<hex> 签名格式的 HMAC-SHA256 恒定时间验签"
+          },
+          {
+            "key": "woodpecker_secret",
+            "label": "Woodpecker CI Secret",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Woodpecker-Secret / Bearer / X-Hub-Signature-256",
+            "description": "支持 X-Woodpecker-Secret、Authorization: Bearer 或 X-Hub-Signature-256 恒定时间校验"
+          },
+          {
+            "key": "drone_secret",
+            "label": "Drone CI Secret",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Drone-Secret / Bearer / X-Hub-Signature-256",
+            "description": "支持 X-Drone-Secret、Authorization: Bearer 或 X-Hub-Signature-256 恒定时间校验"
+          }
+        ]
+      },
+      {
+        "title": "路由与降噪过滤规则",
+        "description": "按来源、事件、分支、CI 失败状态、草稿 PR 与 Bot 用户精细过滤，减少无效通知刷屏",
+        "fields": [
+          {
+            "key": "target_route_id",
+            "label": "默认通知路由（target_route_id）",
+            "type": "route_select",
+            "default": "",
+            "required": false,
+            "description": "当请求路径或查询参数未指定 route_id 时的默认投递路由"
+          },
+          {
+            "key": "allowed_sources",
+            "label": "允许的来源平台",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "github,gitlab,gitea,woodpecker,drone（留空全部放行）",
+            "description": "逗号或换行分隔允许接入的平台 ID，留空则放行全部 5 大平台"
+          },
+          {
+            "key": "allowed_events",
+            "label": "允许的事件类型",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "push,pull_request,issues,release,ci,ping（留空默认放行）",
+            "description": "逗号或换行分隔允许的事件类型（支持归一化事件名或原始平台事件名），留空默认放行全部常见有效事件"
+          },
+          {
+            "key": "branch_allowlist",
+            "label": "分支白名单",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "main,master,release/*（留空不限制）",
+            "description": "逗号或换行分隔，支持精确匹配与 * 通配符；非空时仅匹配分支的事件会触发通知"
+          },
+          {
+            "key": "branch_denylist",
+            "label": "分支黑名单",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "wip/*,tmp/*,dependabot/*",
+            "description": "逗号或换行分隔，支持精确匹配与 * 通配符；命中的分支事件将被静默忽略"
+          },
+          {
+            "key": "only_failed_ci",
+            "label": "仅告警失败/异常 CI",
+            "type": "switch",
+            "default": false,
+            "required": false,
+            "description": "开启后 workflow_run / Pipeline Hook / Woodpecker / Drone 仅在失败、超时、异常或失败恢复时通知，忽略正常绿灯与运行中事件"
+          },
+          {
+            "key": "ignore_draft_pr",
+            "label": "忽略草稿 PR / MR",
+            "type": "switch",
+            "default": true,
+            "required": false,
+            "description": "开启后自动忽略处于 Draft / WIP 状态的 Pull Request 与 Merge Request"
+          },
+          {
+            "key": "ignore_bot_actors",
+            "label": "忽略的 Bot 用户名列表",
+            "type": "text",
+            "default": "dependabot[bot],renovate[bot]",
+            "required": false,
+            "placeholder": "dependabot[bot],renovate[bot],github-actions[bot]",
+            "description": "逗号或换行分隔（大小写不敏感，支持 * 通配符），命中触发者将静默忽略"
+          },
+          {
+            "key": "max_summary_chars",
+            "label": "摘要最大字符数",
+            "type": "number",
+            "default": 300,
+            "required": false,
+            "placeholder": "300",
+            "description": "提交信息、PR/Release 说明等摘要字段的安全截断上限（范围 80-1500，默认 300）"
+          }
+        ]
+      }
+    ]
+  }
+}

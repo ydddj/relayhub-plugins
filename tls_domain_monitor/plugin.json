@@ -9,7 +9,8 @@
   "entrypoint": "bin/tls_domain_monitor",
   "capabilities": [
     "schedule",
-    "monitor"
+    "monitor",
+    "ui"
   ],
   "requested_scopes": [
     "deliveries:enqueue",
@@ -29,6 +30,11 @@
     }
   ],
   "default_templates": [],
+  "ui": {
+    "dir": "ui",
+    "entry": "index.html",
+    "title": "TLS 证书与域名监控"
+  },
   "config_schema": {
     "sections": [
       {

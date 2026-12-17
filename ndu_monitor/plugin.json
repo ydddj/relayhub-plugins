@@ -10,7 +10,8 @@
   "capabilities": [
     "schedule",
     "monitor",
-    "ingest"
+    "ingest",
+    "ui"
   ],
   "requested_scopes": [
     "deliveries:enqueue",
@@ -30,6 +31,11 @@
     }
   ],
   "default_templates": [],
+  "ui": {
+    "dir": "ui",
+    "entry": "index.html",
+    "title": "NDU 更新监控状态"
+  },
   "config_schema": {
     "sections": [
       {

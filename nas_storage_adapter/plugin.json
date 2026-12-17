@@ -1,0 +1,226 @@
+{
+  "api_version": 2,
+  "id": "nas_storage_adapter",
+  "name": "NAS 与存储告警适配器",
+  "version": "2.3.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "统一接入 Synology DSM、TrueNAS、Unraid、Proxmox VE 与 OpenMediaVault 存储与虚拟化 Webhook 告警，支持 Fail-Closed 常量时间鉴权、S.M.A.R.T./ZFS/RAID/容量智能分级、稳定指纹聚合与自动恢复闭环",
+  "runtime": "command",
+  "entrypoint": "bin/nas_storage_adapter",
+  "capabilities": [
+    "ingest",
+    "monitor"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "templates:render",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/service/nas-storage/notify/{source}/{route_id}",
+    "/api/service/nas-storage/notify/{route_id}",
+    "/api/service/nas-storage/notify"
+  ],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [
+    {
+      "id": "nas_storage.alert",
+      "name": "NAS / 存储硬件与系统告警",
+      "event_type": "nas_storage.alert",
+      "title_template": "{{ status_icon | default('🚨') }} [{{ source_label | default('NAS') }}/{{ category_label | default('存储') }}] {{ host | default('unknown') }}：{{ title | default('存储告警') }}",
+      "body_template": "{{ ['平台：' ~ source_label if source_label else '', '主机：' ~ host if host else '', '类别：' ~ category_label if category_label else '', '级别：' ~ severity_label if severity_label else '', '目标设备/存储池：' ~ target if target else '', '当前使用率：' ~ usage_display if usage_display else '', '详情：' ~ summary if summary else '', '指纹：' ~ dedup_key if dedup_key else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "nas_storage.resolved",
+      "name": "NAS / 存储告警恢复通知",
+      "event_type": "nas_storage.resolved",
+      "title_template": "{{ status_icon | default('✅') }} [{{ source_label | default('NAS') }}/{{ category_label | default('存储') }}] 已恢复 · {{ host | default('unknown') }}：{{ title | default('状态恢复正常') }}",
+      "body_template": "{{ ['平台：' ~ source_label if source_label else '', '主机：' ~ host if host else '', '类别：' ~ category_label if category_label else '', '状态：已恢复 (resolved)', '目标设备/存储池：' ~ target if target else '', '当前使用率：' ~ usage_display if usage_display else '', '说明：' ~ summary if summary else '', '指纹：' ~ dedup_key if dedup_key else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "nas_storage.capacity",
+      "name": "NAS 存储容量水位告警",
+      "event_type": "nas_storage.capacity",
+      "title_template": "{{ status_icon | default('💾') }} [{{ source_label | default('NAS') }}/容量] {{ host | default('unknown') }}{% if target %} ({{ target }}){% endif %}{% if usage_display %} 已用 {{ usage_display }}{% endif %}",
+      "body_template": "{{ ['平台：' ~ source_label if source_label else '', '主机：' ~ host if host else '', '存储池/卷：' ~ target if target else '', '级别：' ~ severity_label if severity_label else '', '已用比例：' ~ usage_display if usage_display else '', '告警阈值：' ~ threshold_display if threshold_display else '', '详情：' ~ summary if summary else '', '指纹：' ~ dedup_key if dedup_key else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "nas_storage.backup",
+      "name": "NAS 快照 / 备份 / 复制任务通知",
+      "event_type": "nas_storage.backup",
+      "title_template": "{{ status_icon | default('🗄️') }} [{{ source_label | default('NAS') }}/备份] {{ host | default('unknown') }}：{{ title | default('备份任务更新') }}",
+      "body_template": "{{ ['平台：' ~ source_label if source_label else '', '主机：' ~ host if host else '', '任务/目标：' ~ target if target else '', '级别：' ~ severity_label if severity_label else '', '详情：' ~ summary if summary else '', '指纹：' ~ dedup_key if dedup_key else '', '链接：' ~ url if url else ''] | select | join('\n') }}"
+    }
+  ],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "入站鉴权密钥（严格 Fail-Closed）",
+        "description": "必须为目标平台配置独立 Token 或通用回退 Token，未配置或留空将拒绝入站请求（HTTP 403）；所有密钥仅作常量时间比对，绝不写入日志或外发回显",
+        "fields": [
+          {
+            "key": "default_token",
+            "label": "通用回退 Webhook Token（default_token）",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "平台独立 Token 留空时自动回退使用（支持 env:VAR）",
+            "description": "当某平台未单独配置 Token 时作为回退鉴权密钥；支持 Authorization: Bearer、X-RelayHub-Token、X-Webhook-Token 与平台专属 Header"
+          },
+          {
+            "key": "synology_token",
+            "label": "Synology DSM Webhook Token",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Synology-Token / Bearer / X-Webhook-Token",
+            "description": "群晖 DSM 通知中心自定义 Webhook 独立鉴权密钥"
+          },
+          {
+            "key": "truenas_token",
+            "label": "TrueNAS Webhook Token",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-TrueNAS-Token / Bearer / X-Webhook-Token",
+            "description": "TrueNAS CORE / SCALE Alert Webhook 独立鉴权密钥"
+          },
+          {
+            "key": "unraid_token",
+            "label": "Unraid Webhook Token",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-Unraid-Token / Bearer / X-Webhook-Token",
+            "description": "Unraid Notification Agent Webhook 独立鉴权密钥"
+          },
+          {
+            "key": "pve_token",
+            "label": "Proxmox VE Webhook Token",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-PVE-Token / X-Proxmox-Token / Bearer",
+            "description": "Proxmox VE Notification Webhook Target 独立鉴权密钥"
+          },
+          {
+            "key": "omv_token",
+            "label": "OpenMediaVault Webhook Token",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "用于校验 X-OMV-Token / Bearer / X-Webhook-Token",
+            "description": "OpenMediaVault / Monit / mdadm 告警转发独立鉴权密钥"
+          }
+        ]
+      },
+      {
+        "title": "路由、存储阈值与降噪过滤",
+        "description": "按来源平台、主机、存储域类别、严重级别与容量水位阈值精细控制通知，支持告警恢复自动闭环",
+        "fields": [
+          {
+            "key": "target_route_id",
+            "label": "默认通知路由（target_route_id）",
+            "type": "route_select",
+            "default": "",
+            "required": false,
+            "description": "当请求路径或查询参数未指定 route_id 时的默认投递路由"
+          },
+          {
+            "key": "allowed_sources",
+            "label": "允许的来源平台",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "synology,truenas,unraid,pve,omv（留空全部放行）",
+            "description": "逗号或换行分隔允许接入的平台 ID，留空则放行全部 5 大平台"
+          },
+          {
+            "key": "min_severity",
+            "label": "最低告警严重级别",
+            "type": "select",
+            "default": "info",
+            "required": false,
+            "options": [
+              { "label": "信息及以上 (info)", "value": "info" },
+              { "label": "警告及以上 (warning)", "value": "warning" },
+              { "label": "仅严重告警 (critical)", "value": "critical" }
+            ],
+            "description": "低于此级别的非恢复告警将被静默过滤；恢复通知由下方开关独立控制"
+          },
+          {
+            "key": "notify_on_recovery",
+            "label": "发送恢复通知（resolved）",
+            "type": "switch",
+            "default": true,
+            "required": false,
+            "description": "开启后，检测到磁盘/存储池/RAID/备份恢复正常态时，将使用与原告警一致的稳定指纹投递恢复通知"
+          },
+          {
+            "key": "host_allowlist",
+            "label": "主机白名单",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "ds920*,truenas-prod,pve-node*（留空不限制）",
+            "description": "逗号或换行分隔（大小写不敏感，支持 * 通配符）；非空时仅匹配主机的事件会触发通知"
+          },
+          {
+            "key": "host_denylist",
+            "label": "主机黑名单",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "lab-*,test-nas",
+            "description": "逗号或换行分隔（大小写不敏感，支持 * 通配符）；命中的主机事件将被静默忽略"
+          },
+          {
+            "key": "ignored_categories",
+            "label": "忽略的存储域类别",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "backup,system（可选：smart,zfs,raid,capacity,backup,power_temp,system）",
+            "description": "逗号或换行分隔需要静默忽略的存储域类别"
+          },
+          {
+            "key": "capacity_warn_percent",
+            "label": "容量警告阈值（%）",
+            "type": "number",
+            "default": 80,
+            "required": false,
+            "placeholder": "80",
+            "description": "容量类告警提取到使用率达到或超过此百分比时升级为 warning（范围 1-99，默认 80）"
+          },
+          {
+            "key": "capacity_crit_percent",
+            "label": "容量严重阈值（%）",
+            "type": "number",
+            "default": 90,
+            "required": false,
+            "placeholder": "90",
+            "description": "容量类告警提取到使用率达到或超过此百分比时升级为 critical（范围 1-100，默认 90）"
+          },
+          {
+            "key": "max_summary_chars",
+            "label": "摘要最大字符数",
+            "type": "number",
+            "default": 400,
+            "required": false,
+            "placeholder": "400",
+            "description": "告警正文摘要的安全截断上限（按 Unicode 字符边界截断，范围 80-1500，默认 400）"
+          }
+        ]
+      }
+    ]
+  }
+}
