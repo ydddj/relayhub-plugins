@@ -2,9 +2,9 @@
   "api_version": 2,
   "id": "channels_ext",
   "name": "扩展通知渠道合集",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "min_relayhub_version": "2.0.0",
-  "description": "官方扩展输出渠道插件：提供飞书、钉钉、Discord、Email SMTP、PushDeer 与 Server酱³ 共 6 个通知渠道",
+  "description": "官方扩展输出渠道插件：提供飞书、钉钉、Discord、Email SMTP、PushDeer、Server酱³、Gotify、ntfy 与 Pushover 共 9 个通知渠道",
   "runtime": "command",
   "entrypoint": "bin/channels-ext",
   "capabilities": ["channel"],
@@ -287,6 +287,219 @@
           "required": false,
           "placeholder": "可选，覆写完整发送 URL",
           "description": "可选，用于代理或本地测试覆写发送地址"
+        }
+      ]
+    },
+    {
+      "type": "gotify",
+      "label": "Gotify (gotify)",
+      "description": "自托管 Gotify 实时消息推送，通过 X-Gotify-Key Header 安全鉴权发送 JSON 消息",
+      "fields": [
+        {
+          "key": "server_url",
+          "label": "服务地址 (server_url)",
+          "type": "text",
+          "required": true,
+          "placeholder": "https://gotify.example.com",
+          "description": "Gotify 服务根地址（http:// 或 https://，自动去除尾部斜杠并请求 /message）"
+        },
+        {
+          "key": "app_token",
+          "label": "应用 Token (app_token)",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "Axxxxxxxxxxxxxx",
+          "description": "Gotify Application Token（仅通过 X-Gotify-Key 请求头传输，不拼入 URL）"
+        },
+        {
+          "key": "priority",
+          "label": "消息优先级 (priority)",
+          "type": "number",
+          "default": 5,
+          "required": false,
+          "placeholder": "5",
+          "description": "可选整数，范围 0-10，默认 5"
+        }
+      ]
+    },
+    {
+      "type": "ntfy",
+      "label": "ntfy (ntfy)",
+      "description": "ntfy HTTP Pub-Sub 通知通道，采用官方 JSON publish 接口原生传输 UTF-8 中文内容",
+      "fields": [
+        {
+          "key": "server_url",
+          "label": "服务地址 (server_url)",
+          "type": "text",
+          "default": "https://ntfy.sh",
+          "required": false,
+          "placeholder": "https://ntfy.sh",
+          "description": "ntfy 服务地址，默认 https://ntfy.sh（支持自建实例）"
+        },
+        {
+          "key": "topic",
+          "label": "主题名称 (topic)",
+          "type": "text",
+          "required": true,
+          "placeholder": "relayhub-alerts",
+          "description": "必填，订阅主题名称（不含空白或路径穿越字符）"
+        },
+        {
+          "key": "token",
+          "label": "访问令牌 (token)",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "tk_xxxxxxxxxxxx",
+          "description": "可选，Bearer Token 鉴权（与用户名/密码二选一）"
+        },
+        {
+          "key": "username",
+          "label": "用户名 (username)",
+          "type": "text",
+          "required": false,
+          "placeholder": "可选，Basic Auth 用户名",
+          "description": "可选，Basic Auth 用户名（需与 password 成对填写）"
+        },
+        {
+          "key": "password",
+          "label": "密码 (password)",
+          "type": "password",
+          "required": false,
+          "secret": true,
+          "placeholder": "可选，Basic Auth 密码",
+          "description": "可选，Basic Auth 密码（密文存储）"
+        },
+        {
+          "key": "priority",
+          "label": "优先级 (priority)",
+          "type": "select",
+          "default": "3",
+          "required": false,
+          "description": "可选，支持 1-5 或 min/low/default/high/max",
+          "options": [
+            { "value": "1", "label": "1 - min (最低)" },
+            { "value": "2", "label": "2 - low (低)" },
+            { "value": "3", "label": "3 - default (默认)" },
+            { "value": "4", "label": "4 - high (高)" },
+            { "value": "5", "label": "5 - max / urgent (紧急)" }
+          ]
+        },
+        {
+          "key": "tags",
+          "label": "标签列表 (tags)",
+          "type": "text",
+          "required": false,
+          "placeholder": "warning,server",
+          "description": "可选，英文逗号分隔的标签/Emoji 名称（亦支持 JSON 字符串数组）"
+        },
+        {
+          "key": "click_url",
+          "label": "点击跳转地址 (click_url)",
+          "type": "text",
+          "required": false,
+          "placeholder": "https://ops.example.com",
+          "description": "可选，点击通知后跳转的 http/https 地址"
+        }
+      ]
+    },
+    {
+      "type": "pushover",
+      "label": "Pushover (pushover)",
+      "description": "Pushover Messages API v1 推送通道，支持多设备、提示音、链接与紧急重试策略",
+      "fields": [
+        {
+          "key": "app_token",
+          "label": "应用 Token (app_token)",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "azGDORePK8gMaC0QOYAMyEEuzJnyUi",
+          "description": "Pushover Application API Token（密文存储）"
+        },
+        {
+          "key": "user_key",
+          "label": "用户 Key (user_key)",
+          "type": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "uQiRzpo4DXghDmr9QzzfQu27cmVRsG",
+          "description": "Pushover User/Group Key（密文存储）"
+        },
+        {
+          "key": "device",
+          "label": "目标设备 (device)",
+          "type": "text",
+          "required": false,
+          "placeholder": "iphone-ops",
+          "description": "可选，留空则推送到该用户全部设备"
+        },
+        {
+          "key": "priority",
+          "label": "优先级 (priority)",
+          "type": "select",
+          "default": "0",
+          "required": false,
+          "description": "可选，-2（静默）至 2（紧急，需确认）",
+          "options": [
+            { "value": "-2", "label": "-2 (最低/静默)" },
+            { "value": "-1", "label": "-1 (低/无提示音)" },
+            { "value": "0", "label": "0 (默认)" },
+            { "value": "1", "label": "1 (高优先级)" },
+            { "value": "2", "label": "2 (紧急重试)" }
+          ]
+        },
+        {
+          "key": "retry",
+          "label": "紧急重试间隔秒数 (retry)",
+          "type": "number",
+          "default": 60,
+          "required": false,
+          "placeholder": "60",
+          "description": "仅 priority=2 时生效，最小 30 秒，默认 60 秒"
+        },
+        {
+          "key": "expire",
+          "label": "紧急过期秒数 (expire)",
+          "type": "number",
+          "default": 3600,
+          "required": false,
+          "placeholder": "3600",
+          "description": "仅 priority=2 时生效，最大 10800 秒，默认 3600 秒"
+        },
+        {
+          "key": "sound",
+          "label": "提示音 (sound)",
+          "type": "text",
+          "required": false,
+          "placeholder": "pushover / siren",
+          "description": "可选，自定义 Pushover 提示音名称"
+        },
+        {
+          "key": "url",
+          "label": "附加链接 (url)",
+          "type": "text",
+          "required": false,
+          "placeholder": "https://ops.example.com",
+          "description": "可选，附加 http/https 链接地址"
+        },
+        {
+          "key": "url_title",
+          "label": "附加链接标题 (url_title)",
+          "type": "text",
+          "required": false,
+          "placeholder": "查看详情",
+          "description": "可选，附加链接显示文本（需配合 url 使用）"
+        },
+        {
+          "key": "endpoint",
+          "label": "接口地址 (endpoint)",
+          "type": "text",
+          "default": "https://api.pushover.net/1/messages.json",
+          "required": false,
+          "placeholder": "https://api.pushover.net/1/messages.json",
+          "description": "可选，自定义 Pushover Messages API v1 地址（http/https）"
         }
       ]
     }

@@ -1,7 +1,7 @@
 # RelayHub 官方插件：`webhook_studio`（多源 Webhook 接入与调试台）
 
 - **插件 ID**：`webhook_studio`
-- **当前版本**：`2.1.0`
+- **当前版本**：`2.1.1`
 - **最低宿主版本**：RelayHub `>= 2.0.0`
 - **运行模式**：`command`（纯 Rust + 零 OpenSSL）
 - **能力声明**：`ingest`、`ui`、`monitor`

@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "analytics_dashboard",
   "name": "多维统计大盘与告警报表",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "min_relayhub_version": "2.0.0",
   "description": "只读观测全站告警流量，提供 24h/7d 多维聚合统计、纯 SVG 自托管可视化大盘、定时日报/周报推送与防公式注入 CSV/JSON 报表导出",
   "runtime": "command",
