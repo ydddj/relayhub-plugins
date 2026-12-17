@@ -1,6 +1,6 @@
 # `baiyun_traffic` — RelayHub v2 白菜云流量监控官方插件
 
-本插件为 RelayHub `>= 2.0.0` 官方独立纯 Rust 插件（当前版本 `2.1.0`，`api_version: 2`，`runtime: "command"`），基于 `reqwest` (`rustls-tls`) 构建，零系统 OpenSSL 依赖，100% 兼容原版 `baiyun_traffic` 业务逻辑与历史 `state.json` 数据结构。
+本插件为 RelayHub `>= 2.0.0` 官方独立纯 Rust 插件（当前版本 `2.3.0`，`api_version: 2`，`runtime: "command"`），基于 `reqwest` (`rustls-tls`) 构建，零系统 OpenSSL 依赖，100% 兼容原版 `baiyun_traffic` 业务逻辑与历史 `state.json` 数据结构。
 
 ---
 
@@ -43,5 +43,5 @@ cd baiyun_traffic
 make test      # cargo test --locked
 make clippy    # cargo clippy --locked --all-targets -- -D warnings
 make build     # cargo build --locked --release
-make package   # 生成 dist/baiyun_traffic-2.1.0.tar.gz（含 plugin.json + bin/baiyun_traffic）
+make package   # 生成 dist/baiyun_traffic-2.3.0.tar.gz（含 plugin.json + bin/baiyun_traffic）
 ```

@@ -1,4 +1,4 @@
-# `silence_oncall` — 静默排班与值班分派插件（v2.1.0）
+# `silence_oncall` — 静默排班与值班分派插件（v2.3.0）
 
 RelayHub v2 官方插件，将复杂的**周期性静默规则（含跨午夜窗口）**、**一次性维护日历**、**紧急关键词穿透**与**值班轮换分派**能力解耦到独立插件中，保持 RelayHub Core 轻量、专注。
 
@@ -14,7 +14,7 @@ RelayHub v2 官方插件，将复杂的**周期性静默规则（含跨午夜窗
 ## 插件元数据
 
 - **插件 ID**：`silence_oncall`
-- **版本**：`2.1.0`
+- **版本**：`2.3.0`
 - **最低宿主版本**：RelayHub `>= 2.0.0`（Plugin API v2）
 - **运行时**：`command`（纯 Rust 静态逻辑，零 OpenSSL 依赖）
 - **声明能力**：`notify_hook`、`schedule`、`monitor`、`ui`

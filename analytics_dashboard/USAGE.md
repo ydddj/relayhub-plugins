@@ -1,4 +1,4 @@
-# `analytics_dashboard` 使用指南（v2.1.1）
+# `analytics_dashboard` 使用指南（v2.3.0）
 
 ## 1. 安装与启用
 1. 在 RelayHub 控制台「插件中心」安装并启用「多维统计大盘与告警报表（`analytics_dashboard`）」。

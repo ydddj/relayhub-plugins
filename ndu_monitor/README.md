@@ -1,6 +1,6 @@
 # `ndu_monitor` — RelayHub v2 NDU 更新监控官方插件
 
-本插件为 RelayHub `>= 2.0.0` 官方独立 Rust 插件（当前版本 `2.1.0`，`api_version: 2`，`runtime: "command"`），采用纯 `rustls-tls` 零 OpenSSL 系统库依赖构建，用于周期性检查 DockerHub 镜像与 GitHub Releases 更新并通过 RelayHub 路由推送通知。
+本插件为 RelayHub `>= 2.0.0` 官方独立 Rust 插件（当前版本 `2.3.0`，`api_version: 2`，`runtime: "command"`），采用纯 `rustls-tls` 零 OpenSSL 系统库依赖构建，用于周期性检查 DockerHub 镜像与 GitHub Releases 更新并通过 RelayHub 路由推送通知。
 
 ## 核心能力
 
@@ -38,5 +38,5 @@ cd ndu_monitor
 make test      # cargo test --locked
 make clippy    # cargo clippy --locked --all-targets -- -D warnings
 make build     # cargo build --locked --release
-make package   # 生成确定性归档 dist/ndu_monitor-2.1.0.tar.gz
+make package   # 生成确定性归档 dist/ndu_monitor-2.3.0.tar.gz
 ```

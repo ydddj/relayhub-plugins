@@ -1,6 +1,6 @@
 # `ndu_monitor` 使用指南
 
-`ndu_monitor`（版本 `2.1.0`，兼容 RelayHub `>= 2.0.0`）用于监控 DockerHub 镜像 digest 变化与 GitHub 仓库新 Release 发布，并在检测到真实更新后经 RelayHub 通知路由发送卡片消息。
+`ndu_monitor`（版本 `2.3.0`，兼容 RelayHub `>= 2.0.0`）用于监控 DockerHub 镜像 digest 变化与 GitHub 仓库新 Release 发布，并在检测到真实更新后经 RelayHub 通知路由发送卡片消息。
 
 ---
 
@@ -19,8 +19,8 @@
 | :--- | :--- | :--- | :--- |
 | **启用轮询** (`enabled`) | 开关 | 开启 (`true`) | 关闭后定时任务直接返回成功并跳过检查。 |
 | **通知路由** (`route_id`) | 路由选择 | 空 | 接收更新通知的 RelayHub 路由 ID；留空时仅更新本地基线，不发送通知。 |
-| **Docker 镜像** (`images`) | 多行文本 | 空 | 每行一个（亦支持逗号分隔），如 `linuxserver/plex:latest` 或 `nginx`（不写 tag 默认按 `latest` 监控）。 |
-| **GitHub 仓库** (`github_repos`) | 多行文本 | 空 | 每行一个（亦支持逗号分隔），格式为 `owner/repo`。 |
+| **Docker 镜像** (`images`) | 多行文本 | 空 | 每行一个（亦支持逗号分隔），如 `linuxserver/plex:latest` 或 `nginx`（不写 tag 默认按 `latest` 监控）；支持以 `#` 开头的注释行（含行尾注释）及空行/纯分隔线。 |
+| **GitHub 仓库** (`github_repos`) | 多行文本 | 空 | 每行一个（亦支持逗号分隔），格式为 `owner/repo`；支持以 `#` 开头的注释行（含行尾注释）及空行/纯分隔线。 |
 | **GitHub Token** (`github_token`) | 密码（加密/脱敏） | 空 | 可选 Personal Access Token，用于提升 GitHub API 访问限额；保存后自动脱敏展示。 |
 | **Docker 更新卡片图** (`docker_picurl`) | 文本 | 空 | 可选，Docker 镜像更新通知附带的卡片配图 URL。 |
 | **GitHub 更新卡片图** (`github_picurl`) | 文本 | 空 | 可选，GitHub Release 更新通知附带的卡片配图 URL。 |

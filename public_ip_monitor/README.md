@@ -1,4 +1,4 @@
-# public_ip_monitor — 公网 IP 变更监控（v2.1.0）
+# public_ip_monitor — 公网 IP 变更监控（v2.3.0）
 
 RelayHub v2 官方插件：定时通过多源探测本机出口公网 IPv4 / IPv6，发生变更时通过指定 RelayHub 路由发送通知，并同步上报 Monitor 健康状态。
 

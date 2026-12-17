@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "webhook_studio",
   "name": "多源 Webhook 接入与调试台",
-  "version": "2.1.1",
+  "version": "2.3.0",
   "min_relayhub_version": "2.0.0",
   "description": "统一接入 Prometheus Alertmanager、Grafana、Uptime Kuma、GitHub、GitLab 与通用 JSON Webhook，内置 fail-closed 强验签、零密钥外链净化与交互式 Payload 调试台",
   "runtime": "command",

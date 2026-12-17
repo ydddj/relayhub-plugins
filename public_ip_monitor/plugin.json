@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "public_ip_monitor",
   "name": "公网 IP 变更监控",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "min_relayhub_version": "2.0.0",
   "description": "定时通过多源探测本机出口公网 IPv4/IPv6，发生变更时经指定路由发送通知，并同步上报 RelayHub Monitor 状态（全源探测失败时上报 down）",
   "runtime": "command",

@@ -1,8 +1,8 @@
-# `silence_oncall` 使用指南（v2.1.0）
+# `silence_oncall` 使用指南（v2.3.0）
 
 ## 1. 安装与启用
 
-1. 在 RelayHub 管理台进入 **插件中心**，从官方插件商店安装 **静默排班与值班分派（`silence_oncall` v2.1.0）**（或上传对应架构的 `.tar.gz` 并核对 64 位 SHA-256 校验值）。
+1. 在 RelayHub 管理台进入 **插件中心**，从官方插件商店安装 **静默排班与值班分派（`silence_oncall` v2.3.0）**（或上传对应架构的 `.tar.gz` 并核对 64 位 SHA-256 校验值）。
 2. 点击 **启用插件**。
 3. 点击插件卡片上的 **排班与静默日历** 按钮，打开独立可视化管理页面（`/api/admin/plugins/silence_oncall/ui/`）。
 

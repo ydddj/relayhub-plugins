@@ -1,6 +1,6 @@
 # TLS 证书与域名到期监控 (`tls_domain_monitor`)
 
-RelayHub v2 官方定时巡检监控插件（`v2.1.0`），基于纯 Rust TLS 栈（`rustls` + `webpki-roots` + `x509-parser`，零 OpenSSL/C 依赖）与标准 RDAP/WHOIS 协议，持续守护多目标 HTTPS 服务的证书健康与域名到期状态。
+RelayHub v2 官方定时巡检监控插件（`v2.3.0`），基于纯 Rust TLS 栈（`rustls` + `webpki-roots` + `x509-parser`，零 OpenSSL/C 依赖）与标准 RDAP/WHOIS 协议，持续守护多目标 HTTPS 服务的证书健康与域名到期状态。
 
 ## 核心能力
 
@@ -21,7 +21,7 @@ RelayHub v2 官方定时巡检监控插件（`v2.1.0`），基于纯 Rust TLS �
 
 ## 权限与能力声明
 
-- **版本**：`2.1.0`（要求 RelayHub `>= 2.0.0`）
+- **版本**：`2.3.0`（要求 RelayHub `>= 2.0.0`）
 - **能力（Capabilities）**：`schedule`、`monitor`
 - **申请权限（Scopes）**：`deliveries:enqueue`、`monitors:write`
 - **定时任务**：`check_tls_domain`（默认每 3600 秒执行一次）

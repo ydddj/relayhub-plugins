@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "tls_domain_monitor",
   "name": "TLS 证书与域名到期监控",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "min_relayhub_version": "2.0.0",
   "description": "定时巡检多目标 TLS 证书链有效性、主机名匹配与剩余天数，并支持基于 RDAP/WHOIS 的域名到期分级预警、告警冷却去重与续签恢复通知",
   "runtime": "command",

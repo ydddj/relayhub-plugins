@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release": "plugins-v2.3.0",
-  "generated_at": "2026-12-17T21:30:29Z",
+  "release": "plugins-v2.3.1",
+  "generated_at": "2026-12-17T23:07:05Z",
   "plugins": [
     {
       "id": "ai_triage_hook",
@@ -17,12 +17,12 @@
       "requested_scopes": [],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/ai_triage_hook-2.1.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/ai_triage_hook-2.1.0-linux-amd64.tar.gz",
           "sha256": "b390c89b485726b99aced546da2a0259aa4fa5b09e4d0e0480f64bf37e8d17e9",
           "size": 1527029
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/ai_triage_hook-2.1.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/ai_triage_hook-2.1.0-linux-arm64.tar.gz",
           "sha256": "4f5fd8219801dc8f8bb532aeb6f53ae54889423ffb9654170451e3466cfe26cc",
           "size": 1439499
         }
@@ -31,7 +31,7 @@
     {
       "id": "analytics_dashboard",
       "name": "多维统计大盘与告警报表",
-      "version": "2.1.1",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "只读观测全站告警流量，提供 24h/7d 多维聚合统计、纯 SVG 自托管可视化大盘、定时日报/周报推送与防公式注入 CSV/JSON 报表导出",
@@ -49,21 +49,21 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/analytics_dashboard-2.1.1-linux-amd64.tar.gz",
-          "sha256": "b0d6ddf59c08d018d3c9460fdfa8c9bc6ec67874f8a04e16e2da61ff6de7bbf0",
-          "size": 343590
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/analytics_dashboard-2.3.0-linux-amd64.tar.gz",
+          "sha256": "b37a0709551b307dd20741a08f16b0aa3508b2a427ef2a9594cbb73dc6f493af",
+          "size": 343610
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/analytics_dashboard-2.1.1-linux-arm64.tar.gz",
-          "sha256": "36c2babf3b233958a6d03c2ecf6ad38e796d0588f9bc112becd94f82505bb7e8",
-          "size": 329995
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/analytics_dashboard-2.3.0-linux-arm64.tar.gz",
+          "sha256": "d671f0597e2f1a940c432b3395de092584157d028d6b867f58450373611a70e0",
+          "size": 330000
         }
       }
     },
     {
       "id": "baiyun_traffic",
       "name": "白菜云流量监控",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "采集白菜云订阅用量，在监控中心展示状态并按每日报告窗口推送流量报告",
@@ -80,14 +80,14 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/baiyun_traffic-2.1.0-linux-amd64.tar.gz",
-          "sha256": "ec62ffac335628f03ebd6de769c5c80fe986349352e457c5eb97b7d1ce211c9d",
-          "size": 1598244
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/baiyun_traffic-2.3.0-linux-amd64.tar.gz",
+          "sha256": "c50221a9e2500cd80768282002efc00075ebef21a099b54f41ffda66486ba16e",
+          "size": 1597941
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/baiyun_traffic-2.1.0-linux-arm64.tar.gz",
-          "sha256": "4f4f6b8e56bc151f348e7d427c53062056df4033a833342d9b5f2376c2ef6305",
-          "size": 1508251
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/baiyun_traffic-2.3.0-linux-arm64.tar.gz",
+          "sha256": "bd93e1e08064ca0d19d33041d709a6c985ae26cd3a29d506a429d7cd623f1a10",
+          "size": 1508414
         }
       }
     },
@@ -105,12 +105,12 @@
       "requested_scopes": [],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/channels_ext-2.1.1-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/channels_ext-2.1.1-linux-amd64.tar.gz",
           "sha256": "03c4b07f10fab6b0ce3531cc85645dd45c3cc653a18bc361db0bf0aed5adc5f2",
           "size": 1711396
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/channels_ext-2.1.1-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/channels_ext-2.1.1-linux-arm64.tar.gz",
           "sha256": "8313063c393cf6f9cb83f0594e8c261224bd42d59576e5e6404911c741634c74",
           "size": 1623761
         }
@@ -135,12 +135,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/emby_adapter-2.1.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/emby_adapter-2.1.0-linux-amd64.tar.gz",
           "sha256": "c8747345cf660aee318ca6f30dc356da90cb09aae1e4995c7a366de08de47bbf",
           "size": 325206
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/emby_adapter-2.1.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/emby_adapter-2.1.0-linux-arm64.tar.gz",
           "sha256": "d54a4d646131cdfd506e0995b987b897fb2159bc28be883b0b0256010a566e50",
           "size": 312726
         }
@@ -165,12 +165,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/git_ci_adapter-2.3.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/git_ci_adapter-2.3.0-linux-amd64.tar.gz",
           "sha256": "3a673ddf57f10a4047f23cdf64c3e004c6611c03643af91e17f504a356b661cb",
           "size": 332393
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/git_ci_adapter-2.3.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/git_ci_adapter-2.3.0-linux-arm64.tar.gz",
           "sha256": "1005bcc150f226b91a19bed5c2f4f777c3038bb99fc5bd5e56baeefe9849119b",
           "size": 317580
         }
@@ -195,12 +195,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/media_arr_adapter-2.1.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/media_arr_adapter-2.1.0-linux-amd64.tar.gz",
           "sha256": "27644bcc849ba372bbdb516a8137d34a17bf68ead7db54d65cae06d689470d97",
           "size": 347812
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/media_arr_adapter-2.1.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/media_arr_adapter-2.1.0-linux-arm64.tar.gz",
           "sha256": "055e7f17be29110878e5af40c57d4ab56f6fdd680d3261da021876093114a97f",
           "size": 333701
         }
@@ -223,12 +223,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/muse_inbox-2.1.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/muse_inbox-2.1.0-linux-amd64.tar.gz",
           "sha256": "621cc249f285af6014d7c2d0d8e5a0c8e5e8996ce15a033b4483a0547a84108e",
           "size": 1155741
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/muse_inbox-2.1.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/muse_inbox-2.1.0-linux-arm64.tar.gz",
           "sha256": "62d923d816784db806dad9098e8c9bf97ccba2bb4a83e026cb8937408222af29",
           "size": 1088049
         }
@@ -253,12 +253,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/nas_storage_adapter-2.3.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/nas_storage_adapter-2.3.0-linux-amd64.tar.gz",
           "sha256": "53d600f8727d1906d912095464ff601a921cbf9186ee6211049f0cd311802229",
           "size": 357521
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/nas_storage_adapter-2.3.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/nas_storage_adapter-2.3.0-linux-arm64.tar.gz",
           "sha256": "93ff2e377f658e69a615d1645bb55c368c9a85da1a4ee34b95bc1c85827078d1",
           "size": 341696
         }
@@ -267,7 +267,7 @@
     {
       "id": "ndu_monitor",
       "name": "NDU 更新监控",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "直接监控 DockerHub 镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
@@ -284,14 +284,14 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/ndu_monitor-2.1.0-linux-amd64.tar.gz",
-          "sha256": "82d14cd73bee7d7ce9c1b1adf401dc5b57684cdbdead68a2e767f9f941c49ac0",
-          "size": 1145889
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/ndu_monitor-2.3.0-linux-amd64.tar.gz",
+          "sha256": "150110e051e94fb5225f5f68ffb19bba035cbe9724f0aa70e545074c0377341b",
+          "size": 1146173
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/ndu_monitor-2.1.0-linux-arm64.tar.gz",
-          "sha256": "bf1c4d4c2d3a6faee59e5565ea2b594f22a489fb9b9aa738394fb5f281923c81",
-          "size": 1082847
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/ndu_monitor-2.3.0-linux-arm64.tar.gz",
+          "sha256": "0717be9b0bdf67db94dafa6bbcd40b19e1cfc64a86cad479c2768ff86a6c3de7",
+          "size": 1081890
         }
       }
     },
@@ -316,12 +316,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/ops_adapters-2.1.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/ops_adapters-2.1.0-linux-amd64.tar.gz",
           "sha256": "b20d055c7d81a3f5abdeb96cfb0277cc8f3d65037c766196d2a74e702ba0bf35",
           "size": 1537812
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/ops_adapters-2.1.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/ops_adapters-2.1.0-linux-arm64.tar.gz",
           "sha256": "2e5d79b2886726f72a7323c0b4881330fde91de7824d8cc0e563d2f9656ed100",
           "size": 1450612
         }
@@ -330,7 +330,7 @@
     {
       "id": "public_ip_monitor",
       "name": "公网 IP 变更监控",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "定时通过多源探测本机出口公网 IPv4/IPv6，发生变更时经指定路由发送通知，并同步上报 RelayHub Monitor 状态（全源探测失败时上报 down）",
@@ -346,14 +346,14 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/public_ip_monitor-2.1.0-linux-amd64.tar.gz",
-          "sha256": "7892e9da1344c6b9c9d21496f540958831dcbed7b8a0f91d1a0eb639175e3f84",
-          "size": 1284697
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/public_ip_monitor-2.3.0-linux-amd64.tar.gz",
+          "sha256": "3dd17fce88539c2650ef57b134eb98e4bf9263d50b8c194e59cfc3155d210b88",
+          "size": 1284815
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/public_ip_monitor-2.1.0-linux-arm64.tar.gz",
-          "sha256": "de223e25a5059efc2a5c8de55b64989ed4672583f032090e41a729b2d912328f",
-          "size": 1220580
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/public_ip_monitor-2.3.0-linux-arm64.tar.gz",
+          "sha256": "2bbc8ecee0b51587e71da4f84a0b82d0b16ae788dd05b68cc29950260695b767",
+          "size": 1220732
         }
       }
     },
@@ -379,12 +379,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/qywx_bot-2.1.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/qywx_bot-2.1.0-linux-amd64.tar.gz",
           "sha256": "c167640372a9eafa631e913daf772dc3e31487e3bf9a1ac1d8bb99251bd0f35b",
           "size": 1167980
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/qywx_bot-2.1.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/qywx_bot-2.1.0-linux-arm64.tar.gz",
           "sha256": "fe50ac77e6402d164349b6f1032e9905ce204b789158e1f8b41c3e334d5424af",
           "size": 1096900
         }
@@ -408,12 +408,12 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/rss_release_watcher-2.3.0-linux-amd64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/rss_release_watcher-2.3.0-linux-amd64.tar.gz",
           "sha256": "81f9a4f4283f2d7b90d3d65cb9ee8d5be8a006fa41200b0b8ccf4e0c780a69e6",
           "size": 1738063
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/rss_release_watcher-2.3.0-linux-arm64.tar.gz",
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/rss_release_watcher-2.3.0-linux-arm64.tar.gz",
           "sha256": "bc61ade1e8ba437d52ca1f4d1188be4d62cf96e07a7510e3183e2b722d16a096",
           "size": 1642987
         }
@@ -422,7 +422,7 @@
     {
       "id": "silence_oncall",
       "name": "静默排班与值班分派",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "提供周期性静默窗口（含跨午夜）、一次性维护日历、紧急关键词穿透与值班轮换自动分派，并附带独立可视化排班与模拟器页面",
@@ -441,21 +441,21 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/silence_oncall-2.1.0-linux-amd64.tar.gz",
-          "sha256": "63ad7f6b4eecf83adb432f021457af7b3e712d5351ce924653f205af34f65ffe",
-          "size": 322079
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/silence_oncall-2.3.0-linux-amd64.tar.gz",
+          "sha256": "2b0d784aa9e37ee2c9f5aa5e7651d1adc9b602f8cb39272f732e936d8fcc7566",
+          "size": 322096
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/silence_oncall-2.1.0-linux-arm64.tar.gz",
-          "sha256": "c8f42e06f94fddc36cfabee02aae16c6060997a6979a547706d3d3c7d1fec8a1",
-          "size": 310219
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/silence_oncall-2.3.0-linux-arm64.tar.gz",
+          "sha256": "ac9718a60ed41163ead35f8ed90732832e16ed35720322f6fe1443349a9d3a2d",
+          "size": 310170
         }
       }
     },
     {
       "id": "tls_domain_monitor",
       "name": "TLS 证书与域名到期监控",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "定时巡检多目标 TLS 证书链有效性、主机名匹配与剩余天数，并支持基于 RDAP/WHOIS 的域名到期分级预警、告警冷却去重与续签恢复通知",
@@ -471,21 +471,21 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/tls_domain_monitor-2.1.0-linux-amd64.tar.gz",
-          "sha256": "fd275ed39e567b4ae7f611e0fba8e396ae94ba5eb3fbb3c7f110f6462b740207",
-          "size": 1438857
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/tls_domain_monitor-2.3.0-linux-amd64.tar.gz",
+          "sha256": "2762408812f1aa14c909215e48bc982413bf93bf80a4b52dcf7af213264b00b4",
+          "size": 1438835
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/tls_domain_monitor-2.1.0-linux-arm64.tar.gz",
-          "sha256": "6d6bd3160bdcf095a2a2f8867f033e26d0c9541f8ca16fb6d238778c003db3b2",
-          "size": 1369241
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/tls_domain_monitor-2.3.0-linux-arm64.tar.gz",
+          "sha256": "96f7e4efc1d44ecb71aa8e80088ab62d03b94f4bb51b83cc9688e7ecd5ae58fd",
+          "size": 1369072
         }
       }
     },
     {
       "id": "webhook_studio",
       "name": "多源 Webhook 接入与调试台",
-      "version": "2.1.1",
+      "version": "2.3.0",
       "api_version": 2,
       "min_relayhub_version": "2.0.0",
       "description": "统一接入 Prometheus Alertmanager、Grafana、Uptime Kuma、GitHub、GitLab 与通用 JSON Webhook，内置 fail-closed 强验签、零密钥外链净化与交互式 Payload 调试台",
@@ -504,14 +504,14 @@
       ],
       "downloads": {
         "linux-amd64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/webhook_studio-2.1.1-linux-amd64.tar.gz",
-          "sha256": "7f5439d2535967b5adae799b9d365d3fdb52c9f078bc647ee5ddee6940b443bf",
-          "size": 323170
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/webhook_studio-2.3.0-linux-amd64.tar.gz",
+          "sha256": "6a64579967eb1996d67155ee348462b86bd80cc580d5c4096c5157e60dd5fff8",
+          "size": 323210
         },
         "linux-arm64": {
-          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.0/webhook_studio-2.1.1-linux-arm64.tar.gz",
-          "sha256": "c76f244d907d59b71a3d101b925324e887980aae3aa912117f6c85c1569e7996",
-          "size": 308721
+          "url": "https://github.com/ydddj/relayhub-plugins/releases/download/plugins-v2.3.1/webhook_studio-2.3.0-linux-arm64.tar.gz",
+          "sha256": "d2c0865406ea31998a5bbaab6a46509451fff0e386534d502c940b56ba764093",
+          "size": 308699
         }
       }
     }

@@ -1,4 +1,4 @@
-# RelayHub 官方插件：`analytics_dashboard`（v2.1.1）
+# RelayHub 官方插件：`analytics_dashboard`（v2.3.0）
 
 **多维统计大盘与告警报表** — 为 RelayHub 提供只读无侵入的全站告警流量观测、纯 SVG 自托管多维可视化大盘、定时日报/周报摘要推送与防公式注入 CSV/JSON 报表导出。
 

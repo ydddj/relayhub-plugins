@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "silence_oncall",
   "name": "静默排班与值班分派",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "min_relayhub_version": "2.0.0",
   "description": "提供周期性静默窗口（含跨午夜）、一次性维护日历、紧急关键词穿透与值班轮换自动分派，并附带独立可视化排班与模拟器页面",
   "runtime": "command",

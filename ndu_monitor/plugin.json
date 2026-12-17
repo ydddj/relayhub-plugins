@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "ndu_monitor",
   "name": "NDU 更新监控",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "min_relayhub_version": "2.0.0",
   "description": "直接监控 DockerHub 镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
   "runtime": "command",
@@ -67,7 +67,7 @@
             "type": "textarea",
             "default": "",
             "placeholder": "linuxserver/plex:latest\nnginx:alpine",
-            "description": "每行一个（亦支持逗号分隔），未指定 tag 时默认监控 latest"
+            "description": "每行一个（亦支持逗号分隔），未指定 tag 时默认监控 latest；支持以 # 开头的注释行（含行尾注释）及空行/纯分隔线"
           },
           {
             "key": "github_repos",
@@ -75,7 +75,7 @@
             "type": "textarea",
             "default": "",
             "placeholder": "owner/repo",
-            "description": "每行一个（亦支持逗号分隔），格式为 owner/repo"
+            "description": "每行一个（亦支持逗号分隔），格式为 owner/repo；支持以 # 开头的注释行（含行尾注释）及空行/纯分隔线"
           },
           {
             "key": "github_token",

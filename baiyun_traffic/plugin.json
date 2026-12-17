@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "baiyun_traffic",
   "name": "白菜云流量监控",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "min_relayhub_version": "2.0.0",
   "description": "采集白菜云订阅用量，在监控中心展示状态并按每日报告窗口推送流量报告",
   "runtime": "command",
