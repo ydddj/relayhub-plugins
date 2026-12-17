@@ -1,0 +1,160 @@
+{
+  "api_version": 2,
+  "id": "ai_triage_hook",
+  "name": "AI 告警初诊与一句话摘要",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "基于 OpenAI-compatible LLM 的通知前置钩子，在严格脱敏 PII 与密钥后自动生成一句话摘要与根因初诊建议，异常或超时全路径无阻塞降级放行",
+  "runtime": "command",
+  "entrypoint": "bin/ai_triage_hook",
+  "capabilities": [
+    "notify_hook"
+  ],
+  "requested_scopes": [],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "模型接口配置",
+        "description": "配置 OpenAI-compatible 推理接口地址、密钥与超时护栏；未配置完整或关闭时直接原样放行通知",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用 AI 告警初诊",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后所有通知直接原样放行，不发起任何外部模型调用"
+          },
+          {
+            "key": "api_base_url",
+            "label": "API Base URL / Endpoint",
+            "type": "text",
+            "default": "",
+            "placeholder": "https://api.openai.com/v1",
+            "description": "支持 OpenAI-compatible 基础地址（如 https://api.openai.com/v1）或完整 /v1/chat/completions 端点 URL"
+          },
+          {
+            "key": "api_key",
+            "label": "API Key",
+            "type": "password",
+            "secret": true,
+            "default": "",
+            "placeholder": "sk-...",
+            "description": "模型接口鉴权密钥（Bearer Token），加密存储且绝不写入日志或错误回显"
+          },
+          {
+            "key": "model",
+            "label": "模型名称",
+            "type": "text",
+            "default": "gpt-4o-mini",
+            "placeholder": "gpt-4o-mini",
+            "description": "用于告警初诊的模型标识，例如 gpt-4o-mini、deepseek-chat、qwen2.5:7b 等"
+          },
+          {
+            "key": "timeout_ms",
+            "label": "推理超时（毫秒）",
+            "type": "number",
+            "default": 7000,
+            "placeholder": "7000",
+            "description": "单次 LLM 请求超时上限（默认 7000ms，硬上限 10000ms），超时后自动降级原样放行"
+          },
+          {
+            "key": "allow_private_endpoints",
+            "label": "允许局域网/回环自建模型端点",
+            "type": "switch",
+            "default": false,
+            "description": "默认关闭以防 SSRF；显式开启后允许访问内网或本机 Ollama / vLLM 等端点，但仍强制拦截云元数据等高危地址"
+          }
+        ]
+      },
+      {
+        "title": "触发过滤规则",
+        "description": "仅对符合条件的告警触发 AI 初诊，避免对低级别常规通知消耗 Token",
+        "fields": [
+          {
+            "key": "min_severity",
+            "label": "最低触发严重级别",
+            "type": "select",
+            "default": "warning",
+            "options": [
+              { "value": "info", "label": "信息（info 及以上）" },
+              { "value": "warning", "label": "警告（warning 及以上）" },
+              { "value": "error", "label": "错误（error 及以上）" },
+              { "value": "critical", "label": "严重（仅 critical）" }
+            ],
+            "description": "低于此级别的通知直接原样放行；未显式提供级别时将自动依据标题/正文关键词推断"
+          },
+          {
+            "key": "only_routes",
+            "label": "限定路由白名单",
+            "type": "textarea",
+            "default": "",
+            "placeholder": "ops-alert,prod-*",
+            "description": "逗号或换行分隔，支持通配符 *（大小写不敏感）；留空表示对全部路由生效"
+          },
+          {
+            "key": "only_sources",
+            "label": "限定来源白名单",
+            "type": "textarea",
+            "default": "",
+            "placeholder": "prometheus,grafana,proxmox",
+            "description": "逗号或换行分隔（大小写不敏感），按来源字段或通知内容来源标识过滤；留空表示不限来源"
+          },
+          {
+            "key": "skip_keywords",
+            "label": "跳过关键词",
+            "type": "textarea",
+            "default": "",
+            "placeholder": "测试,巡检正常,heartbeat",
+            "description": "逗号或换行分隔（大小写不敏感）；标题或正文命中任一关键词时跳过 AI 初诊并原样放行"
+          }
+        ]
+      },
+      {
+        "title": "输出格式与脱敏策略",
+        "description": "控制 AI 摘要附加位置、上下文裁剪预算与出站 PII 脱敏策略",
+        "fields": [
+          {
+            "key": "append_position",
+            "label": "结果附加位置",
+            "type": "select",
+            "default": "append",
+            "options": [
+              { "value": "append", "label": "追加到正文末尾（append）" },
+              { "value": "prepend", "label": "前置到正文开头（prepend）" }
+            ],
+            "description": "决定将 AI 一句话摘要与根因初诊附加在原始通知正文的开头还是末尾"
+          },
+          {
+            "key": "max_input_chars",
+            "label": "最大输入字符数",
+            "type": "number",
+            "default": 2400,
+            "placeholder": "2400",
+            "description": "发送给 LLM 的标题与正文总字符上限（默认 2400，范围 200-8000）"
+          },
+          {
+            "key": "max_output_tokens",
+            "label": "最大输出 Token 数",
+            "type": "number",
+            "default": 256,
+            "placeholder": "256",
+            "description": "限制 LLM 单次最大输出 Token（默认 256，范围 64-1024）"
+          },
+          {
+            "key": "redact_pii",
+            "label": "出站脱敏 PII（邮箱/手机/证件/银行卡）",
+            "type": "switch",
+            "default": true,
+            "description": "默认开启；在发送给 LLM 前自动脱敏常见个人敏感信息（Token/密码/API Key 始终强制脱敏）"
+          }
+        ]
+      }
+    ]
+  }
+}

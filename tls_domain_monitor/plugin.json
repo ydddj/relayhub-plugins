@@ -1,0 +1,138 @@
+{
+  "api_version": 2,
+  "id": "tls_domain_monitor",
+  "name": "TLS 证书与域名到期监控",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "定时巡检多目标 TLS 证书链有效性、主机名匹配与剩余天数，并支持基于 RDAP/WHOIS 的域名到期分级预警、告警冷却去重与续签恢复通知",
+  "runtime": "command",
+  "entrypoint": "bin/tls_domain_monitor",
+  "capabilities": [
+    "schedule",
+    "monitor"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "check_tls_domain",
+      "name": "TLS 证书与域名到期巡检",
+      "interval_secs": 3600,
+      "default_enabled": true,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "基础设置",
+        "description": "控制巡检开关、通知路由与监控目标列表；目标支持 JSON 数组或每行一条简化格式",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用 TLS 与域名监控",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后定时巡检任务将直接跳过"
+          },
+          {
+            "key": "route_id",
+            "label": "通知路由",
+            "type": "route_select",
+            "default": "",
+            "description": "证书或域名触发预警/异常/恢复时发送通知的 RelayHub 路由 ID"
+          },
+          {
+            "key": "targets",
+            "label": "监控目标列表",
+            "type": "textarea",
+            "default": "",
+            "placeholder": "[{\"name\":\"主站\",\"host\":\"example.com\",\"port\":443,\"check_tls\":true,\"check_domain\":true}]\n或每行一条：主站|example.com:443",
+            "description": "支持 JSON 数组（完整字段：name/host/port/sni/check_tls/check_domain/whois_domain/timeout_secs/insecure_skip_verify）或每行一条简化配置（host[:port] 或 name|host[:port]）"
+          }
+        ]
+      },
+      {
+        "title": "分级预警与去重策略",
+        "description": "配置到期剩余天数预警阈值、告警冷却周期与续签恢复通知",
+        "fields": [
+          {
+            "key": "warn_days",
+            "label": "预警阈值（天）",
+            "type": "number",
+            "default": 30,
+            "placeholder": "30",
+            "description": "证书或域名剩余天数 <= 该值时触发 WARNING，范围 1-365 天"
+          },
+          {
+            "key": "critical_days",
+            "label": "严重阈值（天）",
+            "type": "number",
+            "default": 7,
+            "placeholder": "7",
+            "description": "证书或域名剩余天数 <= 该值时触发 CRITICAL，范围 0-warn_days 天"
+          },
+          {
+            "key": "renotify_hours",
+            "label": "告警冷却时间（小时）",
+            "type": "number",
+            "default": 24,
+            "placeholder": "24",
+            "description": "同一目标保持同级异常时的重复通知间隔，防止每次巡检刷屏，范围 1-720 小时"
+          },
+          {
+            "key": "notify_on_recovery",
+            "label": "续签/恢复后发送通知",
+            "type": "switch",
+            "default": true,
+            "description": "证书续签、域名续费或异常恢复为 OK 时自动推送恢复通知"
+          }
+        ]
+      },
+      {
+        "title": "网络与 RDAP / WHOIS 设置",
+        "description": "控制 TLS 握手与域名到期查询超时及 RDAP/WHOIS 回退策略",
+        "fields": [
+          {
+            "key": "default_timeout_secs",
+            "label": "默认探测超时（秒）",
+            "type": "number",
+            "default": 10,
+            "placeholder": "10",
+            "description": "单目标 TLS 握手或 RDAP/WHOIS 请求默认超时，允许范围 3-30 秒"
+          },
+          {
+            "key": "rdap_base_url",
+            "label": "自定义 RDAP 查询地址（可选）",
+            "type": "text",
+            "default": "",
+            "placeholder": "https://rdap.org/domain/{domain}",
+            "description": "留空默认使用 https://rdap.org/domain/{domain}；支持 {domain} 占位符或前缀 URL"
+          },
+          {
+            "key": "enable_whois_fallback",
+            "label": "启用 WHOIS TCP(43) 回退",
+            "type": "switch",
+            "default": true,
+            "description": "RDAP 请求失败或未返回到期时间时，自动回退至 WHOIS TCP 43 端口解析"
+          },
+          {
+            "key": "whois_server",
+            "label": "自定义 WHOIS 服务器（可选）",
+            "type": "text",
+            "default": "",
+            "placeholder": "whois.iana.org:43",
+            "description": "留空时按顶级域自动路由，填写 host 或 host:port 可覆盖默认 WHOIS 服务器"
+          }
+        ]
+      }
+    ]
+  }
+}

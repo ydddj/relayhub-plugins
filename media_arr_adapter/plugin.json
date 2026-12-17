@@ -1,0 +1,168 @@
+{
+  "api_version": 2,
+  "id": "media_arr_adapter",
+  "name": "统一影音与 *arr 入站适配器",
+  "version": "2.1.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "一站式接收 Jellyfin、Plex（含 multipart）、Sonarr、Radarr、Prowlarr、qBittorrent、Transmission 与 MoviePilot Webhook，自动识别来源、规范化影音字段与安全海报/链接，经 MiniJinja 模板渲染路由投递并上报服务监控状态",
+  "runtime": "command",
+  "entrypoint": "bin/media_arr_adapter",
+  "capabilities": [
+    "ingest",
+    "monitor"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "templates:render",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [
+    "/api/service/media-arr/notify/{source}/{route_id}",
+    "/api/service/media-arr/notify/{route_id}",
+    "/api/service/media-arr/notify"
+  ],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [],
+  "default_templates": [
+    {
+      "id": "media_arr.library.new",
+      "name": "影音新片入库",
+      "event_type": "media.library.new",
+      "title_template": "{{ status_icon | default('🎬') }} [{{ source_label | default('影音') }}] 新片入库：{{ display_title | default(title) }}",
+      "body_template": "{{ ['来源：' ~ source_label if source_label else '', '类型：' ~ media_type_label if media_type_label else '', '剧集：' ~ series_name if series_name else '', '季集：' ~ episode_code if episode_code else '', '年份：' ~ year if year else '', '画质：' ~ quality if quality else '', '评分：' ~ rating if rating else '', '服务器：' ~ server_name if server_name else '', '简介：' ~ summary if summary else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "media_arr.download.complete",
+      "name": "影音下载完成 / 导入升级",
+      "event_type": "media.download.complete",
+      "title_template": "{{ status_icon | default('✅') }} [{{ source_label | default('下载') }}] {% if is_upgrade %}画质升级{% else %}{{ action_label | default('下载完成') }}{% endif %}：{{ display_title | default(title) }}",
+      "body_template": "{{ ['来源：' ~ source_label if source_label else '', '剧集：' ~ series_name if series_name else '', '季集：' ~ episode_code if episode_code else '', '年份：' ~ year if year else '', '画质：' ~ quality if quality else '', '体积：' ~ size_human if size_human else '', '发布组：' ~ release_group if release_group else '', '分类：' ~ category if category else '', '标签：' ~ tags if tags else '', '分享率：' ~ ratio if ratio else '', '目录：' ~ save_path if save_path else '', '服务器：' ~ server_name if server_name else '', '说明：' ~ summary if summary else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "media_arr.grab",
+      "name": "影音资源抓取 / 订阅命中",
+      "event_type": "media.grab",
+      "title_template": "{{ status_icon | default('🧲') }} [{{ source_label | default('抓取') }}] {{ action_label | default('资源抓取') }}：{{ display_title | default(title) }}",
+      "body_template": "{{ ['来源：' ~ source_label if source_label else '', '剧集：' ~ series_name if series_name else '', '季集：' ~ episode_code if episode_code else '', '年份：' ~ year if year else '', '画质：' ~ quality if quality else '', '体积：' ~ size_human if size_human else '', '发布组：' ~ release_group if release_group else '', '索引站：' ~ indexer if indexer else '', '服务器：' ~ server_name if server_name else '', '说明：' ~ summary if summary else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "media_arr.playback",
+      "name": "影音播放事件",
+      "event_type": "media.playback",
+      "title_template": "{{ status_icon | default('▶️') }} [{{ source_label | default('播放') }}] {% if user_name %}{{ user_name }} {% endif %}{{ action_label | default('播放事件') }}：{{ display_title | default(title) }}",
+      "body_template": "{{ ['来源：' ~ source_label if source_label else '', '用户：' ~ user_name if user_name else '', '片名：' ~ display_title if display_title else '', '季集：' ~ episode_code if episode_code else '', '年份：' ~ year if year else '', '设备：' ~ device_label if device_label else '', '服务器：' ~ server_name if server_name else '', '说明：' ~ summary if summary else ''] | select | join('\n') }}"
+    },
+    {
+      "id": "media_arr.health",
+      "name": "影音健康告警 / 系统事件",
+      "event_type": "media.health",
+      "title_template": "{{ status_icon | default('⚠️') }} [{{ source_label | default('影音服务') }}] {{ title | default(display_title | default('系统与健康事件')) }}",
+      "body_template": "{{ ['来源：' ~ source_label if source_label else '', '级别：' ~ level if level else '', '事件：' ~ raw_event if raw_event else '', '索引站：' ~ indexer if indexer else '', '服务器：' ~ server_name if server_name else '', '详情：' ~ summary if summary else ''] | select | join('\n') }}"
+    }
+  ],
+  "config_schema": {
+    "sections": [
+      {
+        "title": "入站安全与默认路由",
+        "description": "配置可选入站共享密钥、默认兜底通知路由与事件过滤规则；公网暴露 Webhook 入口时强烈建议启用密钥鉴权",
+        "fields": [
+          {
+            "key": "webhook_secret",
+            "label": "入站鉴权密钥（Webhook Secret）",
+            "type": "password",
+            "default": "",
+            "required": false,
+            "secret": true,
+            "placeholder": "留空保持开放兼容；配置后校验请求头或 Bearer Token",
+            "description": "启用后入站请求必须携带 X-Webhook-Secret、X-Media-Secret 或 Authorization: Bearer <secret>（恒定时间校验，绝不回显或写入日志）"
+          },
+          {
+            "key": "default_route",
+            "label": "默认通知路由",
+            "type": "route_select",
+            "default": "",
+            "required": false,
+            "description": "当请求路径未指定 {route_id}（如 /api/service/media-arr/notify）时的兜底通知路由"
+          },
+          {
+            "key": "ignore_events",
+            "label": "忽略事件列表",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "Test,PlaybackProgress,media.pause",
+            "description": "逗号或换行分隔要忽略的原始事件名或归一化事件名（大小写不敏感）"
+          }
+        ]
+      },
+      {
+        "title": "服务基础地址与海报 / 外链安全",
+        "description": "配置受信任的服务公网地址；默认仅采信显式配置地址与公开海报源白名单，绝不拼接 API Key 或 Token 至外发链接",
+        "fields": [
+          {
+            "key": "jellyfin_base_url",
+            "label": "Jellyfin 公网地址",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "https://jellyfin.example.com",
+            "description": "用于生成无凭据 Jellyfin 海报与详情链接（仅允许 http/https 且自动剥离 query/fragment）"
+          },
+          {
+            "key": "plex_base_url",
+            "label": "Plex 公网地址",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "https://plex.example.com",
+            "description": "可选，配置后用于验证 Plex 外链同源前缀（绝不附带 X-Plex-Token）"
+          },
+          {
+            "key": "moviepilot_base_url",
+            "label": "MoviePilot 公网地址",
+            "type": "text",
+            "default": "",
+            "required": false,
+            "placeholder": "https://mp.example.com",
+            "description": "可选，用于验证或补全 MoviePilot 相对链接与海报路径"
+          },
+          {
+            "key": "include_poster",
+            "label": "附带海报图片",
+            "type": "switch",
+            "default": true,
+            "required": false,
+            "description": "开启后在满足安全校验条件时输出无凭据 push_img_url"
+          },
+          {
+            "key": "include_link",
+            "label": "附带详情链接",
+            "type": "switch",
+            "default": true,
+            "required": false,
+            "description": "开启后在满足安全校验条件时输出无凭据 push_link_url"
+          },
+          {
+            "key": "trust_payload_urls",
+            "label": "允许采信 Payload 中的任意 http(s) URL",
+            "type": "switch",
+            "default": false,
+            "required": false,
+            "description": "默认关闭（推荐）。关闭时仅采信上述显式配置的同源前缀及白名单公开海报/资料库域名；开启后仍强制禁止非 http(s)、userinfo@ 与敏感查询参数"
+          },
+          {
+            "key": "max_summary_chars",
+            "label": "简介/详情最大字符数",
+            "type": "number",
+            "default": 240,
+            "required": false,
+            "placeholder": "240",
+            "description": "超长剧情简介或健康详情的自动截断长度（范围 60-1000，默认 240）"
+          }
+        ]
+      }
+    ]
+  }
+}
