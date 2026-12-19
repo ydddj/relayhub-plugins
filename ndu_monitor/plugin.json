@@ -2,9 +2,9 @@
   "api_version": 2,
   "id": "ndu_monitor",
   "name": "NDU 更新监控",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "min_relayhub_version": "2.0.0",
-  "description": "直接监控 DockerHub 镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
+  "description": "直接监控 DockerHub / GHCR（ghcr.io）镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
   "runtime": "command",
   "entrypoint": "bin/ndu_monitor",
   "capabilities": [
@@ -59,15 +59,15 @@
       },
       {
         "title": "监控目标与凭据",
-        "description": "配置需要监控的 DockerHub 镜像与 GitHub 仓库列表",
+        "description": "配置需要监控的 DockerHub / GHCR 镜像与 GitHub 仓库列表",
         "fields": [
           {
             "key": "images",
-            "label": "Docker 镜像",
+            "label": "容器镜像（DockerHub / GHCR）",
             "type": "textarea",
             "default": "",
-            "placeholder": "linuxserver/plex:latest\nnginx:alpine",
-            "description": "每行一个（亦支持逗号分隔），未指定 tag 时默认监控 latest；支持以 # 开头的注释行（含行尾注释）及空行/纯分隔线"
+            "placeholder": "linuxserver/plex:latest\nnginx:alpine\nghcr.io/ydddj/relayhub:latest",
+            "description": "每行一个（亦支持逗号分隔），支持 DockerHub 与 GHCR（ghcr.io/<owner>/<repo>[:tag]），未指定 tag 时默认监控 latest；支持以 # 开头的注释行（含行尾注释）及空行/纯分隔线"
           },
           {
             "key": "github_repos",
@@ -83,8 +83,8 @@
             "type": "password",
             "secret": true,
             "default": "",
-            "placeholder": "可选，用于提高 GitHub API 限额",
-            "description": "可选 Personal Access Token；仅用于 Authorization 请求头，绝不写入日志或监控摘要"
+            "placeholder": "可选，用于提高 GitHub API 限额及拉取私有 GHCR 镜像",
+            "description": "可选 Personal Access Token；仅用于 GitHub API 鉴权及私有 GHCR（ghcr.io）镜像拉取认证，绝不写入日志或监控摘要"
           }
         ]
       },

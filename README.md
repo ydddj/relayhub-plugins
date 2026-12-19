@@ -1,6 +1,6 @@
 # RelayHub Official Plugin Store
 
-本仓库为 RelayHub 官方插件商店公开分发仓（当前 Release：`plugins-v2.3.1`），仅托管商店索引 `catalog.json`、多架构预编译 GitHub Release 产物（`linux-amd64` / `linux-arm64` + `SHA256SUMS`）与各插件用户使用文档。
+本仓库为 RelayHub 官方插件商店公开分发仓（当前 Release：`plugins-v2.4.0`），仅托管商店索引 `catalog.json`、多架构预编译 GitHub Release 产物（`linux-amd64` / `linux-arm64` + `SHA256SUMS`）与各插件用户使用文档。
 
 ## 在线商店订阅地址
 
@@ -23,7 +23,7 @@ RelayHub `v2.1.0+` 默认内置该订阅地址，打开 Web 控制台 **插件�
 | `media_arr_adapter` | 统一影音与 *arr 入站适配器 | `2.1.0` | `media` | [README](media_arr_adapter/README.md) · [USAGE](media_arr_adapter/USAGE.md) |
 | `muse_inbox` | Muse 收件箱 | `2.1.0` | `bot` | [README](muse_inbox/README.md) · [USAGE](muse_inbox/USAGE.md) |
 | `nas_storage_adapter` | NAS 与存储告警适配器 | `2.3.0` | `ops` | [README](nas_storage_adapter/README.md) · [USAGE](nas_storage_adapter/USAGE.md) |
-| `ndu_monitor` | NDU 更新监控 | `2.3.0` | `monitor` | [README](ndu_monitor/README.md) · [USAGE](ndu_monitor/USAGE.md) |
+| `ndu_monitor` | NDU 更新监控 | `2.4.0` | `monitor` | [README](ndu_monitor/README.md) · [USAGE](ndu_monitor/USAGE.md) |
 | `ops_adapters` | 运维三合一适配器（PVE / Watchtower / 哪吒） | `2.1.0` | `ops` | [README](ops_adapters/README.md) · [USAGE](ops_adapters/USAGE.md) |
 | `public_ip_monitor` | 公网 IP 变更监控 | `2.3.0` | `monitor` | [README](public_ip_monitor/README.md) · [USAGE](public_ip_monitor/USAGE.md) |
 | `qywx_bot` | 企业微信双向回调 Bot | `2.1.0` | `bot` | [README](qywx_bot/README.md) · [USAGE](qywx_bot/USAGE.md) |
