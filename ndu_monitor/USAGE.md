@@ -1,6 +1,6 @@
 # `ndu_monitor` 使用指南
 
-`ndu_monitor`（版本 `2.4.0`，兼容 RelayHub `>= 2.0.0`）用于监控 DockerHub / GHCR（`ghcr.io`）镜像 digest 变化与 GitHub 仓库新 Release 发布，并在检测到真实更新后经 RelayHub 通知路由发送卡片消息。
+`ndu_monitor`（版本 `2.4.1`，兼容 RelayHub `>= 2.0.0`）用于监控 DockerHub / GHCR（`ghcr.io`）镜像 digest 变化与 GitHub 仓库新 Release 发布，并在检测到真实更新后经 RelayHub 通知路由发送卡片消息。
 
 ---
 
@@ -79,7 +79,7 @@ curl -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
 ```text
 # 公开 GHCR 镜像（无需配置 github_token）
 ghcr.io/ydddj/relayhub:latest
-ghcr.io/ydddj/relayhub:v2.4.0
+ghcr.io/ydddj/relayhub:v2.4.1
 
 # 私有 GHCR 镜像（需在「GitHub Token」填写具有 read:packages 权限的 PAT）
 ghcr.io/my-org/private-app:prod
