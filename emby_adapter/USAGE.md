@@ -1,6 +1,6 @@
 # `emby_adapter` 使用指南
 
-`emby_adapter`（版本 `2.1.0`，兼容 RelayHub `>= 2.0.0`）是 RelayHub 官方 Emby 媒体事件适配器插件，支持接收 Emby Server Webhook（标准 JSON、`multipart/form-data`、`application/x-www-form-urlencoded`），自动提取剧集季集（如 `S01E05`）、评分、画质与编码规格、播放进度、无凭据海报图与详情跳转链接，经 RelayHub 模板引擎渲染并路由投递，同时上报 Emby 服务监控状态。
+`emby_adapter`（版本 `2.1.1`，兼容 RelayHub `>= 2.0.0`）是 RelayHub 官方 Emby 媒体事件适配器插件，支持接收 Emby Server Webhook（标准 JSON、`multipart/form-data`、`application/x-www-form-urlencoded`），自动提取剧集季集（如 `S01E05`）、评分、画质与编码规格、播放进度、无凭据海报图与详情跳转链接，经 RelayHub 模板引擎渲染并路由投递，同时上报 Emby 服务监控状态。
 
 ---
 

@@ -1,0 +1,114 @@
+{
+  "api_version": 2,
+  "id": "brideck_status",
+  "name": "BriDeck 状态监控",
+  "version": "1.0.0",
+  "min_relayhub_version": "2.0.0",
+  "description": "单向只读轮询 BriDeck /api/v1/readonly/summary，聚合展示容器健康、Macvlan 账本、Shim 状态、审计清理与插件摘要，状态异常或恢复时按路由发送脱敏通知",
+  "runtime": "command",
+  "entrypoint": "bin/brideck_status",
+  "capabilities": [
+    "schedule",
+    "monitor",
+    "ui"
+  ],
+  "requested_scopes": [
+    "deliveries:enqueue",
+    "monitors:write"
+  ],
+  "auto_grant_scopes": true,
+  "ingest_aliases": [],
+  "public_paths": [],
+  "channel_types": [],
+  "schedules": [
+    {
+      "id": "poll_brideck_status",
+      "name": "BriDeck 只读状态轮询",
+      "interval_secs": 300,
+      "default_enabled": true,
+      "category": "monitor"
+    }
+  ],
+  "default_templates": [],
+  "ui": {
+    "dir": "ui",
+    "entry": "index.html",
+    "title": "BriDeck 状态监控"
+  },
+  "config_schema": {
+    "sections": [
+      {
+        "title": "基础连接与只读认证",
+        "description": "仅调用 BriDeck 单向只读端点 GET /api/v1/readonly/summary，通过 Authorization: Bearer 请求头鉴权，严禁写操作与 Token 回显",
+        "fields": [
+          {
+            "key": "enabled",
+            "label": "启用定时轮询",
+            "type": "switch",
+            "default": true,
+            "description": "关闭后定时轮询任务将直接跳过采集"
+          },
+          {
+            "key": "brideck_base_url",
+            "label": "BriDeck 服务基础地址",
+            "type": "text",
+            "default": "",
+            "placeholder": "https://brideck.example.com",
+            "description": "BriDeck 管理服务根地址（仅支持 http/https 且不含凭据或路径），请求时自动拼接 /api/v1/readonly/summary"
+          },
+          {
+            "key": "readonly_token",
+            "label": "BriDeck 只读 Token",
+            "type": "password",
+            "secret": true,
+            "default": "",
+            "placeholder": "bd_tok_...",
+            "description": "具备 readonly_summary 权限的 BriDeck 只读 Token，仅通过 Authorization 请求头发送，绝不落盘或回显"
+          },
+          {
+            "key": "allow_private_network",
+            "label": "允许访问私网/局域网地址",
+            "type": "switch",
+            "default": false,
+            "description": "默认阻断回环与私网地址；内网部署 BriDeck 时可显式开启。即使开启仍永久拦截云元数据与链路本地地址"
+          },
+          {
+            "key": "timeout_secs",
+            "label": "单次只读请求超时（秒）",
+            "type": "number",
+            "default": 10,
+            "placeholder": "10",
+            "description": "单次请求超时时间，允许范围 3-30 秒，默认 10 秒"
+          }
+        ]
+      },
+      {
+        "title": "异常与恢复通知",
+        "description": "配置状态降级/异常及恢复通知路由；留空则仅采集展示并上报 Monitor，不推送消息",
+        "fields": [
+          {
+            "key": "route_id",
+            "label": "通知路由",
+            "type": "route_select",
+            "default": "",
+            "description": "异常或恢复通知发送目标路由（可选，留空则仅采集展示不推送）"
+          },
+          {
+            "key": "notify_on_degraded",
+            "label": "状态降级/异常时发送通知",
+            "type": "switch",
+            "default": true,
+            "description": "当健康状态转为 degraded/error 或新增异常项时发送脱敏告警通知"
+          },
+          {
+            "key": "notify_on_recovery",
+            "label": "异常恢复正常时发送通知",
+            "type": "switch",
+            "default": true,
+            "description": "当健康状态由 degraded/error 恢复为 ok 时自动推送恢复通知"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-# `tls_domain_monitor` 使用指南 (`v2.3.0`)
+# `tls_domain_monitor` 使用指南 (`v2.3.1`)
 
 ## 1. 配置项说明
 

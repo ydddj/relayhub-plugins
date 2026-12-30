@@ -1,6 +1,6 @@
 # `ops_adapters` — RelayHub v2 运维三合一官方插件
 
-本插件为 RelayHub >= 2.0.0 官方独立 Rust 插件（当前版本 `2.1.0`，`api_version: 2`，`runtime: "command"`），采用纯 `rustls-tls` 零 OpenSSL 依赖构建，聚合以下四大运维能力：
+本插件为 RelayHub >= 2.0.0 官方独立 Rust 插件（当前版本 `2.1.1`，`api_version: 2`，`runtime: "command"`），采用纯 `rustls-tls` 零 OpenSSL 依赖构建，聚合以下四大运维能力：
 
 1. **Proxmox VE / Gotify 入站适配**（`ingest` + `monitor`）
    - 入站别名：
@@ -51,5 +51,5 @@ cd plugins/ops_adapters
 make test      # cargo test --locked
 make clippy    # cargo clippy --locked --all-targets -- -D warnings
 make build     # cargo build --locked --release
-make package   # 生成 dist/ops_adapters-2.1.0.tar.gz（含 plugin.json + bin/ops-adapters）
+make package   # 生成 dist/ops_adapters-2.1.1.tar.gz（含 plugin.json + bin/ops-adapters）
 ```

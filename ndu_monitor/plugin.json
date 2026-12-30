@@ -1,8 +1,8 @@
 {
   "api_version": 2,
   "id": "ndu_monitor",
-  "name": "NDU 更新监控",
-  "version": "2.4.1",
+  "name": "更新监控",
+  "version": "2.5.0",
   "min_relayhub_version": "2.0.0",
   "description": "直接监控 DockerHub / GHCR（ghcr.io）镜像和 GitHub Release，并通过 RelayHub 路由发送更新通知",
   "runtime": "command",
@@ -24,7 +24,7 @@
   "schedules": [
     {
       "id": "poll_registries",
-      "name": "NDU 镜像与仓库更新检查",
+      "name": "镜像与仓库更新检查",
       "interval_secs": 3600,
       "default_enabled": true,
       "category": "monitor"
@@ -34,7 +34,7 @@
   "ui": {
     "dir": "ui",
     "entry": "index.html",
-    "title": "NDU 更新监控状态"
+    "title": "更新监控"
   },
   "config_schema": {
     "sections": [
@@ -53,7 +53,7 @@
             "key": "route_id",
             "label": "通知路由",
             "type": "route_select",
-            "description": "用于接收 NDU 镜像与仓库更新通知的路由 ID"
+            "description": "用于接收镜像与仓库更新通知的路由 ID"
           }
         ]
       },

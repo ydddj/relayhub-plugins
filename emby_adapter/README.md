@@ -5,7 +5,7 @@
 ## 能力与权限声明
 
 - **插件 ID**：`emby_adapter`
-- **版本**：`2.1.0`（要求 `min_relayhub_version: 2.0.0`）
+- **版本**：`2.1.1`（要求 `min_relayhub_version: 2.0.0`）
 - **运行时**：`command`（入口：`bin/emby-adapter`）
 - **Capabilities**：`ingest`, `monitor`
 - **Requested Scopes**：`deliveries:enqueue`, `templates:render`, `monitors:write`（`auto_grant_scopes: true`）
@@ -43,7 +43,7 @@
 make test      # 运行 cargo test --locked（含单元测试、模板契约测试与真实二进制 E2E）
 make clippy    # 运行 cargo clippy --locked --all-targets -- -D warnings
 make build     # 构建 release 二进制
-make package   # 打包合规 dist/emby_adapter-2.1.0.tar.gz 及 .sha256
+make package   # 打包合规 dist/emby_adapter-2.1.1.tar.gz 及 .sha256
 ```
 
 ## Emby Webhook 配置示例

@@ -1,4 +1,4 @@
-# `webhook_studio` 使用指南（v2.3.0）
+# `webhook_studio` 使用指南（v2.3.1）
 
 ## 1. 快速启用与鉴权配置
 

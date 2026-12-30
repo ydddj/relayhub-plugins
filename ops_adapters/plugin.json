@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "ops_adapters",
   "name": "运维三合一适配器（PVE / Watchtower / 哪吒）",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "min_relayhub_version": "2.0.0",
   "description": "聚合 Proxmox VE / Gotify 入站、Watchtower 容器更新报告解析、哪吒监控通知增强钩子与定时 HTTP 服务健康巡检",
   "runtime": "command",
@@ -41,21 +41,21 @@
       "name": "PVE 备份通知",
       "event_type": "pve.backup",
       "title_template": "{{ status_icon | default('💾') }} PVE 备份{{ status_label | default('通知') }}{% if node %} [{{ node }}]{% endif %}",
-      "body_template": "{{ ['节点：' ~ node if node else '', '状态：' ~ status_label if status_label else '', '摘要：' ~ summary if summary else '', '任务详情：' ~ detail if detail else ''] | select | join('\n') }}"
+      "body_template": "{{ ['状态：' ~ status_label if status_label else '', '摘要：' ~ summary if summary else '', '任务详情：' ~ detail if detail else ''] | select | join('\n') }}"
     },
     {
       "id": "pve.alert",
       "name": "PVE 节点/集群告警",
       "event_type": "pve.alert",
       "title_template": "{{ level_icon | default('🚨') }} PVE {{ level_label | default('告警') }}{% if node %} [{{ node }}]{% endif %}：{{ title | default('节点异常') }}",
-      "body_template": "{{ ['级别：' ~ level if level else '', '节点/来源：' ~ source if source else '', '标题：' ~ title if title else '', message] | select | join('\n') }}"
+      "body_template": "{{ [[level_label | default(level), source] | select | join(' · '), message] | select | join('\n') }}"
     },
     {
       "id": "pve.general",
       "name": "PVE / Gotify 通用运维通知",
       "event_type": "pve.general",
       "title_template": "🖥️ {{ title | default('PVE 运维通知') }}",
-      "body_template": "{{ ['节点/来源：' ~ source if source else '', '优先级：' ~ priority if priority is defined and priority != '' else '', message] | select | join('\n') }}"
+      "body_template": "{{ [[source, ('优先级 ' ~ priority) if priority is defined and priority != '' else ''] | select | join(' · '), message] | select | join('\n') }}"
     },
     {
       "id": "watchtower.updated",

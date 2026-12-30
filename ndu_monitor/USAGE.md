@@ -1,13 +1,13 @@
-# `ndu_monitor` 使用指南
+# 更新监控（`ndu_monitor`）使用指南
 
-`ndu_monitor`（版本 `2.4.1`，兼容 RelayHub `>= 2.0.0`）用于监控 DockerHub / GHCR（`ghcr.io`）镜像 digest 变化与 GitHub 仓库新 Release 发布，并在检测到真实更新后经 RelayHub 通知路由发送卡片消息。
+**更新监控**（插件 ID `ndu_monitor`，版本 `2.5.0`，兼容 RelayHub `>= 2.0.0`）用于监控 DockerHub / GHCR（`ghcr.io`）镜像 digest 变化与 GitHub 仓库新 Release 发布，并在检测到真实更新后经 RelayHub 通知路由发送卡片消息。
 
 ---
 
 ## 一、安装与启用
 
 1. 打开 RelayHub Web 控制台，进入 **插件中心 → 插件商店**。
-2. 找到 **NDU 更新监控 (`ndu_monitor`)**，点击 **安装** 并 **启用**。
+2. 找到 **更新监控 (`ndu_monitor`)**，点击 **安装** 并 **启用**。
 3. 在插件配置页选择 **通知路由**，填写要监控的 **Docker 镜像** 与 **GitHub 仓库**，保存配置即可生效。
 4. 定时任务 `poll_registries`（默认每 3600 秒执行一次）将在启用后自动注册到 **计划任务** 页面，也可随时点击「立即执行」手动触发一次检查。
 
@@ -79,7 +79,7 @@ curl -H "Authorization: Bearer <RELAYHUB_API_TOKEN>" \
 ```text
 # 公开 GHCR 镜像（无需配置 github_token）
 ghcr.io/ydddj/relayhub:latest
-ghcr.io/ydddj/relayhub:v2.4.1
+ghcr.io/ydddj/relayhub:v2.5.0
 
 # 私有 GHCR 镜像（需在「GitHub Token」填写具有 read:packages 权限的 PAT）
 ghcr.io/my-org/private-app:prod

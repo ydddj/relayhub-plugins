@@ -2,7 +2,7 @@
   "api_version": 2,
   "id": "emby_adapter",
   "name": "Emby 媒体通知适配器",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "min_relayhub_version": "2.0.0",
   "description": "接收 Emby Webhook（兼容 JSON / multipart / form-urlencoded），提取剧集季集、评分、画质编码、海报图与详情链接，经宿主 MiniJinja 模板渲染并路由投递，同时上报媒体服务监控状态",
   "runtime": "command",
@@ -27,21 +27,21 @@
       "name": "Emby 新片入库",
       "event_type": "library.new",
       "title_template": "🎬 {{ item_type_label | default('媒体') }}入库：{{ display_title | default(title) }}",
-      "body_template": "{{ ['剧集：' ~ series_name if series_name else '', '季集：' ~ episode_code if episode_code else '', '年份：' ~ year if year else '', '评分：' ~ rating if rating else '', '规格：' ~ media_spec if media_spec else '', '标签：' ~ tags if tags else '', '服务器：' ~ server_name if server_name else '', '简介：' ~ overview if overview else ''] | select | join('\n') }}"
+      "body_template": "{{ [[series_name, episode_code] | select | join(' · '), [year, ('⭐ ' ~ rating) if rating else '', media_spec] | select | join(' · '), [tags, server_name] | select | join(' · '), overview] | select | join('\n') }}"
     },
     {
       "id": "emby.playback.start",
       "name": "Emby 开始播放",
       "event_type": "playback.start",
       "title_template": "▶️ {{ user_name | default('未知用户') }} 开始播放：{{ display_title | default(title) }}",
-      "body_template": "{{ ['用户：' ~ user_name if user_name else '', '片名：' ~ display_title if display_title else '', '季集：' ~ episode_code if episode_code else '', '设备：' ~ device_label if device_label else '', '播放方式：' ~ play_method if play_method else '', '来源 IP：' ~ remote_ip if remote_ip else '', '服务器：' ~ server_name if server_name else ''] | select | join('\n') }}"
+      "body_template": "{{ [[episode_code, device_label, play_method] | select | join(' · '), [remote_ip, server_name] | select | join(' · ')] | select | join('\n') }}"
     },
     {
       "id": "emby.playback.stop",
       "name": "Emby 停止播放",
       "event_type": "playback.stop",
       "title_template": "⏹️ {{ user_name | default('未知用户') }} 停止播放：{{ display_title | default(title) }}",
-      "body_template": "{{ ['用户：' ~ user_name if user_name else '', '片名：' ~ display_title if display_title else '', '季集：' ~ episode_code if episode_code else '', '设备：' ~ device_label if device_label else '', '进度：' ~ progress_line if progress_line else '', '状态：' ~ completion_label if completion_label else '', '服务器：' ~ server_name if server_name else ''] | select | join('\n') }}"
+      "body_template": "{{ [[episode_code, device_label] | select | join(' · '), [progress_line, completion_label] | select | join(' · '), server_name] | select | join('\n') }}"
     },
     {
       "id": "emby.system.event",

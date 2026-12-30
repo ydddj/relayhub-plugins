@@ -1,6 +1,6 @@
 # `ops_adapters` 使用指南
 
-`ops_adapters`（版本 `2.1.0`，兼容 RelayHub `>= 2.0.0`）是 RelayHub 官方运维三合一适配器插件，聚合 **Proxmox VE / Gotify 入站**、**Watchtower 容器更新解析**、**哪吒监控通知增强钩子** 与 **HTTP 服务定时健康巡检** 四大能力。
+`ops_adapters`（版本 `2.1.1`，兼容 RelayHub `>= 2.0.0`）是 RelayHub 官方运维三合一适配器插件，聚合 **Proxmox VE / Gotify 入站**、**Watchtower 容器更新解析**、**哪吒监控通知增强钩子** 与 **HTTP 服务定时健康巡检** 四大能力。
 
 ---
 
